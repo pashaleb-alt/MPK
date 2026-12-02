@@ -74,9 +74,10 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 "Helvetic
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .tile.click{cursor:pointer} .tile.click:hover{outline:2px solid var(--accent);outline-offset:-2px}
 .tile.big{grid-column:1/-1;text-align:center;padding:16px 14px} .tile.big .v{font-size:44px;letter-spacing:-1px} .tile.big .l{font-size:14px} .tile.big .s{font-size:13px}   /* счётчики «дней без …» (Павел, 16.09.2026) */
-.tile{background:var(--ground);border-radius:11px;padding:11px 13px}
+.tile{background:var(--ground);border-radius:11px;padding:11px 13px;min-width:0}
 .tile .l{font-size:12px;color:var(--ink-2);font-weight:600}
 .tile .v{font-size:24px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+#p-brk .hr .t,#p-equip .hr .t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere} .tile .l,.tile .s{overflow-wrap:anywhere} .tile .v{overflow-wrap:break-word}   /* длинные слова в плитках не вылезают за рамку (Павел, 02.12.2026); размер подбирает fitTiles() */
 .tile .s{font-size:12px;color:var(--ink-3);margin-top:2px;font-variant-numeric:tabular-nums}
 .st-good .v{color:var(--good-t)} .st-warn .v{color:var(--warn-t)} .st-crit .v{color:var(--crit-t)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:1px}
@@ -150,7 +151,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 "Helvetic
 .wlrow .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap} .wlrow .nm{font-weight:600;font-size:14px} .wlrow .st{font-size:13px;margin-left:8px;font-weight:600}
 .wlrow .vl{font-size:13px;font-variant-numeric:tabular-nums} .wlrow svg{width:100%;height:68px;display:block;margin-top:4px} .wlrow .sub{font-size:12px;color:var(--ink-3)}
 .wdt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums} .wdt th,.wdt td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .wdt th:first-child,.wdt td:first-child{text-align:left} .wdt th{color:var(--ink-3);font-weight:600} .wdt tr.sel td{background:var(--accent-soft);font-weight:600}
-.hr .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr .t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}   /* названия переносятся, а не обрезаются многоточием (Павел, 02.12.2026) */
 .hr .hb{height:8px;border-radius:3px;background:var(--track);position:relative;grid-column:1/-1;margin-top:-2px}
 .hr .hb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent-2)}
 .hr .hb i.o{background:#1e88ff}
@@ -360,7 +361,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
 
   <section class="panel" id="p-claims">
     <div class="ph"><h2>Претензии</h2><span class="note" id="cl-note">1 декабря, вторник · журнал по 30.11.2026</span></div>
-    <div class="tiles" id="cl-tiles"><div class="tile big st-good"><div class="l">Дней без претензий</div><div class="v">1</div><div class="s">последняя претензия 30.11.2026</div></div><div class="empty" style="grid-column:1/-1">Претензий за этот период не зарегистрировано.</div></div>
+    <div class="tiles" id="cl-tiles"><div class="tile big st-good"><div class="l">Дней без претензий</div><div class="v" style="">1</div><div class="s">последняя претензия 30.11.2026</div></div><div class="empty" style="grid-column:1/-1">Претензий за этот период не зарегистрировано.</div></div>
     <h3 class="ch-t" id="cv-ct">Претензии по дням, по видам несоответствий</h3><div class="chart auto" id="cv-chart"><div class="col sel"></div></div><div class="xl auto" id="cv-xl"><span class="sel">1</span></div>
     <div class="legend" id="cv-legend"><span>претензий за этот период нет</span></div>
     <div class="hl" id="cv-list" style="margin-top:12px" hidden=""></div>
@@ -369,7 +370,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
 
   <section class="panel" id="p-voz">
     <div class="ph"><h2>Возвраты продукции</h2><span class="note" id="vz-note">1 декабря, вторник</span></div>
-    <div class="tiles" id="vz-tiles"><div class="tile big st-good"><div class="l">Дней без возвратов</div><div class="v">4</div><div class="s">последний возврат 27.11.2026</div></div><div class="empty" style="grid-column:1/-1">Возвратов за этот период нет.</div></div>
+    <div class="tiles" id="vz-tiles"><div class="tile big st-good"><div class="l">Дней без возвратов</div><div class="v" style="">4</div><div class="s">последний возврат 27.11.2026</div></div><div class="empty" style="grid-column:1/-1">Возвратов за этот период нет.</div></div>
     <h3 class="ch-t" id="vz-ct">Возвраты по дням, кг</h3><div class="chart auto" id="vz-chart"><div class="col"></div></div><div class="xl auto" id="vz-xl"><span class="sel">1</span></div>
     <div class="legend"><span>возвраты по реестру, кг</span></div>
     <div class="two"><div class="hl" id="vz-cause"></div><div class="hl" id="vz-prod"></div></div>
@@ -462,14 +463,6 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="tiles" id="ceo-sf"></div>
   </section>
 
-  <section class="panel" id="p-equip" hidden="">
-    <div class="ph"><h2>Оборудование: загрузка мощности линии 5</h2><span class="note" id="eq-note"></span></div>
-    <div class="tiles" id="eq-tiles"></div>
-    <h3 class="ch-t" id="eq-ct"></h3><div class="chart auto" id="eq-chart"></div><div class="xl auto" id="eq-xl"></div>
-    <div class="legend"><span><i style="background:var(--good)"></i>95–100 %</span><span><i style="background:var(--warn)"></i>90–95 %</span><span><i style="background:var(--crit)"></i>ниже 90 %</span></div>
-    <div class="two"><div class="hl" id="eq-why"></div><div class="hl" id="eq-chk"></div></div>
-  </section>
-
   <section class="panel" id="p-brk" hidden="">
     <div class="ph"><h2>Оборудование: журнал простоев и поломок</h2><span class="note" id="bk-note"></span></div>
     <div class="tiles" id="bk-tiles"></div>
@@ -478,18 +471,26 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="hl" id="bk-chk" style="margin-top:14px"></div>
   </section>
 
+  <section class="panel" id="p-equip" hidden="">
+    <div class="ph"><h2>Оборудование: загрузка мощности линии 5</h2><span class="note" id="eq-note"></span></div>
+    <div class="tiles" id="eq-tiles"></div>
+    <h3 class="ch-t" id="eq-ct"></h3><div class="chart auto" id="eq-chart"></div><div class="xl auto" id="eq-xl"></div>
+    <div class="legend"><span><i style="background:var(--good)"></i>95–100 %</span><span><i style="background:var(--warn)"></i>90–95 %</span><span><i style="background:var(--crit)"></i>ниже 90 %</span></div>
+    <div class="two"><div class="hl" id="eq-why"></div><div class="hl" id="eq-chk"></div></div>
+  </section>
+
   <section class="panel" id="p-ot" hidden="">
     <div class="ph"><h2>Охрана труда: травмы</h2><span class="note" id="ot-note"></span></div>
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=1d7cc3facd"></script>
+<script src="/MPK/director-data.js?v=f81b6502f8"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="claims";
 // Отчёт №2 (Павел, 18.09.2026): вкладка «Качество» — полутуши, ЖКТ, обвалка для ЦРП, претензии, возвраты. Отчёт №3 (?full=1 или уже открывали в сессии) — все модули.
-const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-equip","p-brk"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
-const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-equip","p-brk"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
+const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
+const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
 const FULL3=(()=>{try{const q=new URLSearchParams(location.search).get("full"); if(q==="0"){sessionStorage.removeItem("mpkFull");return false}
   const f=q==="1"||sessionStorage.getItem("mpkFull")==="1"; if(f) sessionStorage.setItem("mpkFull","1"); return f}catch(e){return new URLSearchParams(location.search).get("full")==="1"}})();
 const SECT=(FULL3?SECTIONS_FULL:SECTIONS)[PAGE];
@@ -1276,7 +1277,7 @@ function renderCeo(f,t,lab){
       +tile("Живой вес, т",fmt(live/1000,1),lwPl?`план ${fmt(lwPl,1)} · ${fmt(live/1000/lwPl*100,0)} %`:"товарная свинка")
       +tile("Средний вес головы",fmt(live/heads,1)+" кг",(gTot!=null?"товарная свинка":"")+(minF?`${gTot!=null?" · ":""}минимум ${minF[0]} — ${fmt(minF[1],1)} кг (${fmt(minF[2])} гол)`:""))
       +tile("Партий (машин)",fmt(batches),VY.length>1?`в среднем ${fmt(batches/VY.length,1)} в сутки`:"");
-    const fl=Object.entries(farms).sort((a,b)=>b[1][1]-a[1][1]), fm=Math.max(1,fl[0][1][1]), ft=fl.reduce((a,x)=>a+x[1][1],0)||1;
+    const fl=Object.entries(farms).sort((a,b)=>b[1][1]-a[1][1]), fm=Math.max(1,fl.length?fl[0][1][1]:1), ft=fl.reduce((a,x)=>a+x[1][1],0)||1;
     fold(fb,"farms","Поставка по фермам, гол",fl.length+" ферм",fl.map(([n,v])=>`<div class="hr"><span class="t">${n}</span><span class="n"><b>${fmt(v[1])}</b> · ${fmt(v[1]/ft*100,1)} % · ${fmt(v[0])} парт.</span><div class="hb"><i class="o" style="width:${v[1]/fm*100}%"></i></div></div>`).join(""));
   }
   // товарные группы: свинка товарная, ремонтная, технологическая, свиноматка (лист «ЦУиППЖ», факт и план убоя по группам)
@@ -1421,7 +1422,7 @@ function renderBrk(f,t,lab){
   document.getElementById("bk-note").textContent=lab+(lastB?" · журнал по "+dd(lastB).slice(0,5):"");
   const ax=axis(f,t); document.getElementById("bk-ct").textContent="Время простоя по записям журнала, ч"+(ax.kind==="day"?" · по дням":" · по месяцам");
   const mx=Math.max(1,...ax.items.map(it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:0}));
-  bars(document.getElementById("bk-chart"),document.getElementById("bk-xl"),ax,it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:null},null,{dec:1,lab:v=>(ax.kind==="day"&&window.innerWidth<720)?"":fmt(v,1),seg:(it,v)=>`<div class="seg" style="height:${Math.max(2,v/mx*100)}%;background:var(--accent)"></div>`});
+  bars(document.getElementById("bk-chart"),document.getElementById("bk-xl"),ax,it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:null},null,{dec:1,line:true,lab:v=>(ax.kind==="day"&&window.innerWidth<720)?"":fmt(v,1),seg:(it,v)=>`<div class="seg" style="height:${Math.max(2,v/mx*100)}%;background:var(--accent)"></div>`});
   const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
   const hm=m=>m<60?fmt(m,0)+" мин":Math.floor(m/60)+" ч "+String(Math.round(m%60)).padStart(2,"0")+" мин";
   if(!A.n){
@@ -1478,11 +1479,18 @@ function renderKeep(el){const y0=el.getBoundingClientRect().top; render(); const
 // модуль не читался как потерянные данные (Павел, 27.09.2026).
 const IDLE=new Set(DATA.idle_days||[]);
 const idleNote=()=>(mode==="day"&&IDLE.has(day))?" · завод не работал":"";
+// длинное слово в значении плитки («Конвейер обескровливания») не помещается — уменьшаем шрифт ступенями до 13 px (Павел, 02.12.2026)
+function fitTiles(){document.querySelectorAll(".tile .v").forEach(el=>{if(!el.offsetParent) return; const tl=el.closest(".tile"); tl.style.gridColumn=""; el.style.fontSize=""; el.style.overflowWrap="normal";
+  const base=parseFloat(getComputedStyle(el).fontSize), fit=()=>{let s=base; el.style.fontSize=""; while(s>13&&el.scrollWidth>el.clientWidth+1){s-=1; el.style.fontSize=s+"px"} return s};
+  let s=fit(); if(s<base-5&&!tl.classList.contains("big")){tl.style.gridColumn="1/-1"; s=fit()}   // не влезает — плитка на всю строку, шрифт подбираем заново
+  el.style.overflowWrap=""; if(el.scrollWidth>el.clientWidth+1) el.style.overflowWrap="anywhere"})}
 function render(){
   const [f,t,lab]=range(); document.getElementById("cur").textContent=lab+idleNote(); renderPicker();
-  if(PAGE==="quality"){renderPt(f,t,lab);renderTech(f,t,lab);renderGkt(f,t,lab);renderCrp(f,t,lab);renderPod(f,t,lab);renderMon("cgp","cg",f,t,lab);renderMon("crp2","c2",f,t,lab);renderTemp(f,t,lab);renderSm(f,t,lab)} else if(PAGE==="energy") renderEnergy(f,t,lab); else if(PAGE==="ceo") renderCeo(f,t,lab); else if(PAGE==="equipment"){renderEquip(f,t,lab);renderBrk(f,t,lab)} else if(PAGE==="claims"){renderClaims(f,t,lab);renderVoz(f,t,lab)} else renderSafety(f,t,lab);
+  if(PAGE==="quality"){renderPt(f,t,lab);renderTech(f,t,lab);renderGkt(f,t,lab);renderCrp(f,t,lab);renderPod(f,t,lab);renderMon("cgp","cg",f,t,lab);renderMon("crp2","c2",f,t,lab);renderTemp(f,t,lab);renderSm(f,t,lab)} else if(PAGE==="energy") renderEnergy(f,t,lab); else if(PAGE==="ceo") renderCeo(f,t,lab); else if(PAGE==="equipment"){renderBrk(f,t,lab);renderEquip(f,t,lab)} else if(PAGE==="claims"){renderClaims(f,t,lab);renderVoz(f,t,lab)} else renderSafety(f,t,lab);
+  fitTiles();
 }
 render();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitTiles);
 document.documentElement.classList.add("ready");
 let _rw=window.innerWidth<720; window.addEventListener("resize",()=>{const m=window.innerWidth<720; if(m!==_rw){_rw=m; render()}});
 </script>
