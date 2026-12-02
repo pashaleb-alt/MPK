@@ -112,7 +112,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 "Helvetic
 .col.sel .seg{outline:2px solid var(--ink);outline-offset:1px}
 .col.dim .seg{opacity:.55} #cl-chart .col.dim .seg{opacity:1}
 .xl{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:6px;font-size:11.5px;color:var(--ink-3);text-align:center}
-.xl span.sel{color:var(--ink);font-weight:700}
+.xl span.sel{color:var(--ink);font-weight:700} .xl span{min-width:0}
 .ch-t{font-size:15px;font-weight:700;margin:4px 0 2px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -466,17 +466,17 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
   <section class="panel" id="p-brk">
     <div class="ph"><h2>Оборудование: журнал простоев и поломок</h2><span class="note" id="bk-note">2 декабря, среда · журнал по 02.12</span></div>
     <div class="tiles" id="bk-tiles"><div class="tile "><div class="l">Время простоя</div><div class="v" style="">0,0 ч</div><div class="s">пред. период: 11,6 ч</div></div><div class="tile "><div class="l">Записей в журнале</div><div class="v" style="">3 шт.</div><div class="s">пред. период: 11 шт.</div></div><div class="tile "><div class="l">Крупные простои ≥ 1 ч</div><div class="v" style="">0 шт.</div><div class="s">нет</div></div><div class="tile "><div class="l">Больше всего потерь</div><div class="v" style="">—</div><div class="s"></div></div><div class="tile "><div class="l">Самое проблемное оборудование</div><div class="v" style="">—</div><div class="s"></div></div></div>
-    <h3 class="ch-t" id="bk-ct">Время простоя по записям журнала, ч · по дням</h3><div class="chart" id="bk-chart"><svg class="ln" viewBox="0 0 400 150" role="img"><path class="area" d="M14.0 53.8 C88.4 63.1 311.6 90.9 386.0 100.2 L386.0 128.0 L14.0 128.0 Z "></path><path class="line" d="M14.0 53.8 C88.4 63.1 311.6 90.9 386.0 100.2 "></path><g class="pt" data-k="2026-12-01"><circle class="hit" cx="14.0" cy="53.8" r="14"></circle><circle class="" cx="14.0" cy="53.8" r="4.5"></circle><text x="14.0" y="42.8" text-anchor="middle">11,6</text><title>1: 11,6</title></g><g class="pt sel" data-k="2026-12-02"><circle class="hit" cx="386.0" cy="100.2" r="14"></circle><circle class="" cx="386.0" cy="100.2" r="6"></circle><text x="386.0" y="89.2" text-anchor="middle">0,0</text><title>2: 0,0</title></g><text class="x " x="14.0" y="145" text-anchor="middle">1</text><text class="x sel" x="386.0" y="145" text-anchor="middle">2</text></svg></div><div class="xl" id="bk-xl"></div>
+    <h3 class="ch-t" id="bk-ct">Время простоя по записям журнала, ч · по дням</h3><div class="chart" id="bk-chart"><svg class="ln" viewBox="0 0 400 150" role="img"><path class="area" d="M14.0 53.8 C16.5 63.1 23.9 90.9 26.4 100.2 L26.4 128.0 L14.0 128.0 Z "></path><path class="line" d="M14.0 53.8 C16.5 63.1 23.9 90.9 26.4 100.2 "></path><g class="pt" data-k="2026-12-01"><circle class="hit" cx="14.0" cy="53.8" r="14"></circle><circle class="" cx="14.0" cy="53.8" r="4.5"></circle><text x="14.0" y="42.8" text-anchor="middle">11,6</text><title>1: 11,6</title></g><g class="pt sel" data-k="2026-12-02"><circle class="hit" cx="26.4" cy="100.2" r="14"></circle><circle class="" cx="26.4" cy="100.2" r="6"></circle><text x="26.4" y="89.2" text-anchor="middle">0,0</text><title>2: 0,0</title></g><text class="x " x="14.0" y="145" text-anchor="middle">1</text><text class="x sel" x="26.4" y="145" text-anchor="middle">2</text><text class="x " x="63.6" y="145" text-anchor="middle">5</text><text class="x " x="113.2" y="145" text-anchor="middle">9</text><text class="x " x="162.8" y="145" text-anchor="middle">13</text><text class="x " x="212.4" y="145" text-anchor="middle">17</text><text class="x " x="262.0" y="145" text-anchor="middle">21</text><text class="x " x="311.6" y="145" text-anchor="middle">25</text><text class="x " x="361.2" y="145" text-anchor="middle">29</text></svg></div><div class="xl" id="bk-xl"></div>
     <div class="two"><div class="hl" id="bk-ceh"><h3>По цехам<small>часы простоя за период</small></h3><div class="empty">нет данных о времени</div></div><div class="hl" id="bk-eq"><h3>Оборудование<small>10 позиций с наибольшим временем · нажмите, чтобы раскрыть записи</small></h3></div></div>
     <div class="hl" id="bk-chk" style="margin-top:14px"><h3>Проверить</h3><div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">3 записи без времени устранения — в часы не вошли: 02.12 Подающий конвейер линия №1 ИУ; 02.12 Термоусадочный тоннель линия №3 ИУ; 02.12 Ограждение лифта подъёма пластиковой тары</span></div></div>
   </section>
 
   <section class="panel" id="p-equip">
-    <div class="ph"><h2>Оборудование: загрузка мощности линии 5</h2><span class="note" id="eq-note">2 декабря, среда · последние данные 22.11.2026</span></div>
-    <div class="tiles" id="eq-tiles"><div class="tile st-good"><div class="l">Загрузка мощности</div><div class="v" style="">100,0 %</div><div class="s">15 ч 30 мин из 15 ч 30 мин</div></div><div class="tile "><div class="l">Время работы</div><div class="v" style="">15 ч 30 мин</div><div class="s">из 15 ч 30 мин · остановки −0 мин</div></div><div class="tile "><div class="l">Остановки</div><div class="v" style="">0 шт.</div><div class="s">0 мин · в среднем 0,0 мин</div></div><div class="tile "><div class="l">Начало работы</div><div class="v" style="">-22:-28</div><div class="s">по первой записи за сутки</div></div><div class="tile "><div class="l">Окончание работы</div><div class="v" style="font-size: 23px;">не зафиксировано</div><div class="s">нет записи «Окончание работы»</div></div></div>
+    <div class="ph"><h2>Оборудование: загрузка мощности линии 5</h2><span class="note" id="eq-note">2 декабря, среда · последние данные 20.11.2026</span></div>
+    <div class="tiles" id="eq-tiles"><div class="tile st-crit"><div class="l">Загрузка мощности</div><div class="v" style="">47,4 %</div><div class="s">пред. период: 0,0 %</div></div><div class="tile "><div class="l">Время работы</div><div class="v" style="">7 ч 21 мин</div><div class="s">из 15 ч 30 мин · остановки −489 мин</div></div><div class="tile "><div class="l">Остановки</div><div class="v" style="">9 шт.</div><div class="s">489 мин · в среднем 54,3 мин</div></div><div class="tile "><div class="l">Начало работы</div><div class="v" style="">08:42</div><div class="s">пуск после «Окончания работы»</div></div><div class="tile "><div class="l">Окончание работы</div><div class="v" style="">13:35</div><div class="s">начало «Окончания работы»</div></div></div>
     <h3 class="ch-t" id="eq-ct">Загрузка мощности, % · по дням</h3><div class="chart auto" id="eq-chart"><div class="empty">—</div></div><div class="xl" id="eq-xl"></div>
     <div class="legend"><span><i style="background:var(--good)"></i>95–100 %</span><span><i style="background:var(--warn)"></i>90–95 %</span><span><i style="background:var(--crit)"></i>ниже 90 %</span></div>
-    <div class="two"><div class="hl" id="eq-why"><h3>Чем объясняется отклонение<small>минуты за период · нажмите на причину, чтобы раскрыть каждую остановку</small></h3><div class="empty">остановок нет</div></div><div class="hl" id="eq-chk"><h3>Проверить</h3><div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">22.11: записей мало (0), день мог быть неполным</span></div></div></div>
+    <div class="two"><div class="hl" id="eq-why"><h3>Чем объясняется отклонение<small>минуты за период · нажмите на причину, чтобы раскрыть каждую остановку</small></h3><div class="hr eqr" data-c="Машина не востребована" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Машина не востребована <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>222 мин</b> · 1 раз · 45 %</span><div class="hb"><i class="o" style="width:100%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>20:18</span><span style="white-space:nowrap"><b>221,9 мин</b> <small>(всего 243,5 мин)</small></span></div></div></div><div class="hr eqr" data-c="Отсутствие сырья" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Отсутствие сырья <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>200 мин</b> · 3 раза · 41 %</span><div class="hb"><i class="o" style="width:90.22082018927445%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>09:10</span><span style="white-space:nowrap"><b>55,1 мин</b> <small>(всего 70,1 мин)</small></span></div><div style="display:flex;gap:10px;justify-content:space-between"><span>11:42</span><span style="white-space:nowrap"><b>62,8 мин</b> <small>(всего 107,8 мин)</small></span></div><div style="display:flex;gap:10px;justify-content:space-between"><span>18:52</span><span style="white-space:nowrap"><b>82,3 мин</b></span></div></div></div><div class="hr eqr" data-c="Задержка запуска" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Задержка запуска <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>42 мин</b> · 1 раз · 9 %</span><div class="hb"><i class="o" style="width:18.92744479495268%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>08:00</span><span style="white-space:nowrap"><b>42,0 мин</b></span></div></div></div><div class="hr eqr" data-c="Прочее" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Прочее <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>18 мин</b> · 1 раз · 4 %</span><div class="hb"><i class="o" style="width:8.292023433979269%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>17:39</span><span style="white-space:nowrap"><b>18,4 мин</b></span></div></div></div><div class="hr eqr" data-c="Перерыв" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Перерыв сверх графика <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>5 мин</b> · 1 раз · 1 %</span><div class="hb"><i class="o" style="width:2.073005858494817%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>16:57</span><span style="white-space:nowrap"><b>4,6 мин</b> <small>(всего 19,6 мин)</small></span></div></div></div><div class="hr eqr" data-c="Закончилась пленка, этикетка" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Закончилась пленка, этикетка <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>2 мин</b> · 1 раз · 0 %</span><div class="hb"><i class="o" style="width:0.811176205497972%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>16:23</span><span style="white-space:nowrap"><b>1,8 мин</b></span></div></div></div><div class="hr eqr" data-c="Неисправность" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">Неисправность <span class="car" style="color:var(--ink-3)">▾</span></span><span class="n"><b>0 мин</b> · 1 раз · 0 %</span><div class="hb"><i class="o" style="width:0.09013068949977468%"></i></div></div><div class="eqd" hidden=""><div class="eqev" style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums"><div style="display:flex;gap:10px;justify-content:space-between"><span>00:51</span><span style="white-space:nowrap"><b>12 с</b> <small>(всего 8,3 мин)</small></span></div></div></div></div><div class="hl" id="eq-chk"><h3>Проверить</h3><div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">«Прочее» без внятного комментария: 1 раз</span></div><div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">20.11: записей мало (9), день мог быть неполным</span></div></div></div>
   </section>
 
   <section class="panel" id="p-ot" hidden="">
@@ -484,7 +484,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=f81b6502f8"></script>
+<script src="/MPK/director-data.js?v=d5379404cf"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="equipment";
@@ -548,10 +548,10 @@ function range(){ // [from,to,label]
 }
 const inR=(d,f,t)=>d>=f&&d<=t;
 // ось диаграммы: дни (если отрезок ≤ 45 дней; для одного дня — его месяц) или месяцы
-function axis(f,t){
+function axis(f,t,full){   // full=true — ось на весь месяц, даже за последним днём с данными (график простоев, 02.12.2026)
   if(mode==="year"||(utc(t)-utc(f))/86400000>45) return {kind:"month",items:Array.from({length:12},(_,i)=>{const m=i+1;return {key:m,label:MS[i],f:`2026-${String(m).padStart(2,"0")}-01`,t:lastOf(2026,m)}})};
   let a=f,b=t; if(mode==="day"){a=`${day.slice(0,7)}-01`;b=lastOf(2026,+day.slice(5,7))}
-  if(b>LAST&&a<=LAST) b=LAST;   // текущий месяц — только до последнего закрытого дня
+  if(!full&&b>LAST&&a<=LAST) b=LAST;   // текущий месяц — только до последнего закрытого дня
   const items=[];for(let d=a;d<=b;d=addDays(d,1)) items.push({key:d,label:String(+d.slice(8,10)),f:d,t:d});
   return {kind:"day",items};
 }
@@ -590,12 +590,14 @@ function lineChart(el,xl,ax,valueOf,stf,opts={}){
 function bars(el,xl,ax,valueOf,stf,opts={}){
   if(ax.kind==="day"&&opts.line) return lineChart(el,xl,ax,valueOf,stf,opts);
   let cols="",x="";
-  for(const it of ax.items){const v=valueOf(it);
+  const thin=window.innerWidth<720&&ax.kind==="day"&&ax.items.length>16;   // на телефоне в месяце из 30–31 дня подписи через одну, иначе строка дней шире экрана (02.12.2026)
+  let ix=-1;
+  for(const it of ax.items){ix++;const v=valueOf(it);
     const sel=ax.kind==="day"?(mode==="day"&&it.key===day):(mode==="month"&&it.key===moSel);
-    if(v==null){cols+=`<div class="col"></div>`;x+=`<span class="${sel?"sel":""}">${it.label}</span>`;continue}
+    if(v==null){cols+=`<div class="col"></div>`;x+=`<span class="${sel?"sel":""}">${thin&&ix%2&&!(ax.kind==="day"&&mode==="day"&&it.key===day)?"":it.label}</span>`;continue}
     const h=opts.h?opts.h(v):Math.max(2,v); const st=opts.stIt?opts.stIt(it,v):(stf?stf(v):"none");
     cols+=`<div class="col ${cls[st]||""}${sel?" sel":""}" data-k="${it.key}" title="${it.title||it.label}: ${fmt(v,opts.dec??1)}${opts.unit||""}"><span class="lab">${opts.lab?opts.lab(v):fmt(v,opts.dec??0)+(opts.unit||"")}</span>${opts.seg?opts.seg(it,v):`<div class="seg" style="height:${h}%"></div>`}</div>`;
-    x+=`<span class="${sel?"sel":""}">${it.label}</span>`}
+    x+=`<span class="${sel?"sel":""}">${thin&&ix%2&&!(ax.kind==="day"&&mode==="day"&&it.key===day)?"":it.label}</span>`}
   el.innerHTML=cols; xl.innerHTML=x;
   el.querySelectorAll(".col[data-k]").forEach(c=>c.onclick=()=>{const k=c.dataset.k; if(ax.kind==="day"){mode="day";day=k;mon=+k.slice(5,7)} else {mode="month";moSel=+k} renderKeep(el)});
   el.classList.toggle("auto",ax.kind==="day"); xl.classList.toggle("auto",ax.kind==="day");
@@ -835,7 +837,7 @@ function renderClDyn(f,t,A){
   let cols="",x="";
   per.forEach((p,i)=>{
     const sel=ax.kind==="day"?(mode==="day"&&p.it.key===day):(mode==="month"&&p.it.key===moSel);
-    x+=`<span class="${sel?"sel":""}">${p.it.label}</span>`;
+    x+=`<span class="${sel?"sel":""}">${(window.innerWidth<720&&ax.kind==="day"&&ax.items.length>16&&i%2&&!sel)?"":p.it.label}</span>`;   // на телефоне подписи дней через одну — иначе «1617», «2627» слипаются
     if(!p.n){cols+=`<div class="col${sel?" sel":""}"></div>`;return}
     cols+=`<div class="col${sel?" sel":""}" data-k="${p.it.key}" title="${p.it.title||p.it.label}: ${p.n}"><span class="lab">${p.n}</span>`+names.filter(n=>p.by[n]).map(n=>`<div class="seg" data-v="${n}" title="${n}: ${p.by[n]}" style="height:${p.by[n]/mx*100}%;min-height:3px;background:${color[n]}"></div>`).join("")+`</div>`});
   chart.innerHTML=cols; xl.innerHTML=x; chart.classList.toggle("auto",ax.kind==="day"); xl.classList.toggle("auto",ax.kind==="day");
@@ -1374,18 +1376,19 @@ function renderEnergy(f,t,lab){
 // ---------- оборудование: загрузка мощности линии 5 ЦРП (журнал простоев; план 15,5 ч = 930 мин в сутки; пороги Павла 07.11.2026) ----------
 const stEq=p=>p>=95?"good":p>=90?"warn":"crit";
 const eqHM=m=>{m=Math.round(m);return `${Math.floor(m/60)} ч ${String(m%60).padStart(2,"0")} мин`};
-const eqClock=m=>{m=Math.round(m);return `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`};
+const eqClock=m=>{m=((Math.round(m)%1440)+1440)%1440;return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`};   // минус = накануне: показываем время суток без «−22:−28»
 function eqAgg(f,t){
-  const rs=(DATA.equip||[]).filter(r=>inR(r.d,f,t)); if(!rs.length) return null;
+  const rs=(DATA.equip||[]).filter(r=>inR(r.d,f,t)&&r.n>0); if(!rs.length) return null;   // день без единой записи — это нет данных, а не «100 % загрузки» (02.12.2026)
   const plan=rs.reduce((a,r)=>a+r.plan,0), why={}; let n=0;
   rs.forEach(r=>r.st.forEach(([c,m,k])=>{const w=why[c]||(why[c]=[0,0]);w[0]+=m;w[1]+=k;n+=k}));
-  const stops=Math.round(Object.values(why).reduce((a,w)=>a+w[0],0)), avg=key=>{const v=rs.map(r=>r[key]).filter(x=>x!=null);return v.length?v.reduce((a,x)=>a+x,0)/v.length:null};
+  const stops=Math.round(Object.values(why).reduce((a,w)=>a+w[0],0)), avg=key=>{const v=rs.map(r=>r[key]).filter(x=>x!=null&&(key!=="s"||x>=0||rs.length===1));   // начало работы «накануне» (минус) в среднее не берём
+   return v.length?v.reduce((a,x)=>a+x,0)/v.length:null};
   return {rs,days:rs.length,plan,stops,fact:Math.max(0,plan-stops),load:Math.max(0,(plan-stops)/plan*100),n,why:Object.entries(why).sort((a,b)=>b[1][0]-a[1][0]),
     s:avg("s"),e:avg("e"),short:rs.reduce((a,r)=>a+r.ck.short,0),other:rs.reduce((a,r)=>a+r.ck.other,0),taps:rs.filter(r=>r.ck.taps),few:rs.filter(r=>r.n<15)};
 }
 function renderEquip(f,t,lab){
   const T=document.getElementById("eq-tiles"),W=document.getElementById("eq-why"),C=document.getElementById("eq-chk"); let A=eqAgg(f,t);
-  if(!A){const fb=lastDayBefore((DATA.equip||[]).map(r=>r.d),f,lab); if(fb){[f,t,lab]=fb; A=eqAgg(f,t)}}
+  if(!A){const fb=lastDayBefore((DATA.equip||[]).filter(r=>r.n>0).map(r=>r.d),f,lab); if(fb){[f,t,lab]=fb; A=eqAgg(f,t)}}
   document.getElementById("eq-note").textContent=lab+idleNote();
   const ax=axis(f,t), dm=ax.kind==="day";
   document.getElementById("eq-ct").textContent="Загрузка мощности, %"+(dm?" · по дням":" · по месяцам");
@@ -1395,7 +1398,7 @@ function renderEquip(f,t,lab){
   T.innerHTML=tile("Загрузка мощности",fmt(A.load,1)+" %",P?`${pr[2]}: ${fmt(P.load,1)} %`:`${eqHM(A.fact)} из ${eqHM(A.plan)}`,stEq(A.load))
     +tile("Время работы",eqHM(A.fact),`из ${eqHM(A.plan)} · остановки −${fmt(A.stops,0)} мин`)
     +tile("Остановки",fmt(A.n)+" шт.",`${fmt(A.stops,0)} мин · в среднем ${fmt(A.n?A.stops/A.n:0,1)} мин`)
-    +tile(one?"Начало работы":"Начало работы, в среднем",A.s!=null?eqClock(A.s):"—",one?(r0.sb==="pusk"?"пуск после «Окончания работы»":"по первой записи за сутки"):`дней ${A.days}`)
+    +tile(one?"Начало работы":"Начало работы, в среднем",A.s!=null?eqClock(A.s):"—",one?((A.s<0?"накануне · ":"")+(r0.sb==="pusk"?"пуск после «Окончания работы»":"по первой записи за сутки")):`дней ${A.days}`)
     +tile(one?"Окончание работы":"Окончание работы, в среднем",A.e!=null?eqClock(A.e):"не зафиксировано",one?(A.e!=null?(A.e>=1440?"на след. сутки · ":"")+(r0.eb==="ruchn"?"внесено вручную (кнопку не нажали)":"начало «Окончания работы»"):"нет записи «Окончание работы»"):(A.e!=null&&A.e>=1440?"после полуночи · ":"")+"по дням с записью");
   const tot=A.why.reduce((a,[c,w])=>a+w[0],0)||1, mx=Math.max(...A.why.map(([c,w])=>w[0]),1);
   const raz=n=>n%10===1&&n%100!==11?n+" раз":[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?n+" раза":n+" раз";
@@ -1420,7 +1423,7 @@ function renderBrk(f,t,lab){
   const T=document.getElementById("bk-tiles"),CE=document.getElementById("bk-ceh"),EQ=document.getElementById("bk-eq"),CK=document.getElementById("bk-chk"), A=brkAgg(f,t);
   const lastB=(DATA.brk||[]).length?DATA.brk[DATA.brk.length-1].d:null;
   document.getElementById("bk-note").textContent=lab+(lastB?" · журнал по "+dd(lastB).slice(0,5):"");
-  const ax=axis(f,t); document.getElementById("bk-ct").textContent="Время простоя по записям журнала, ч"+(ax.kind==="day"?" · по дням":" · по месяцам");
+  const ax=axis(f,t,true); document.getElementById("bk-ct").textContent="Время простоя по записям журнала, ч"+(ax.kind==="day"?" · по дням":" · по месяцам");
   const mx=Math.max(1,...ax.items.map(it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:0}));
   bars(document.getElementById("bk-chart"),document.getElementById("bk-xl"),ax,it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:null},null,{dec:1,line:true,lab:v=>(ax.kind==="day"&&window.innerWidth<720)?"":fmt(v,1),seg:(it,v)=>`<div class="seg" style="height:${Math.max(2,v/mx*100)}%;background:var(--accent)"></div>`});
   const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);

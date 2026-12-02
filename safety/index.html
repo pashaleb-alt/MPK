@@ -112,7 +112,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 "Helvetic
 .col.sel .seg{outline:2px solid var(--ink);outline-offset:1px}
 .col.dim .seg{opacity:.55} #cl-chart .col.dim .seg{opacity:1}
 .xl{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:6px;font-size:11.5px;color:var(--ink-3);text-align:center}
-.xl span.sel{color:var(--ink);font-weight:700}
+.xl span.sel{color:var(--ink);font-weight:700} .xl span{min-width:0}
 .ch-t{font-size:15px;font-weight:700;margin:4px 0 2px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -484,7 +484,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"><div class="tiles"><div class="tile big st-good click"><div class="l">Дней без травм</div><div class="v" style="">0</div><div class="s">последняя травма 01.12.2026</div></div><div class="tile st-none click"><div class="l">Всего травм</div><div class="v" style="">2</div><div class="s">пред. период: 0</div></div><div class="tile st-warn click"><div class="l">из них порезы</div><div class="v" style="">1</div><div class="s">пред. период: 0</div></div><div class="tile st-warn click"><div class="l">из них ушибы</div><div class="v" style="">1</div><div class="s">пред. период: 0</div></div><div class="tile st-good click"><div class="l">из них переломы</div><div class="v" style="">0</div><div class="s">пред. период: 0</div></div></div><div class="hl" id="ot-list" hidden=""></div><div class="hl" style="margin-top:12px"><h3>По категориям работников</h3><div class="hr"><span class="t">штат</span><span class="n"><b>2</b> · 100 %</span><div class="hb"><i class="o" style="width:100%"></i></div></div></div></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=f81b6502f8"></script>
+<script src="/MPK/director-data.js?v=d5379404cf"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="safety";
@@ -548,10 +548,10 @@ function range(){ // [from,to,label]
 }
 const inR=(d,f,t)=>d>=f&&d<=t;
 // ось диаграммы: дни (если отрезок ≤ 45 дней; для одного дня — его месяц) или месяцы
-function axis(f,t){
+function axis(f,t,full){   // full=true — ось на весь месяц, даже за последним днём с данными (график простоев, 02.12.2026)
   if(mode==="year"||(utc(t)-utc(f))/86400000>45) return {kind:"month",items:Array.from({length:12},(_,i)=>{const m=i+1;return {key:m,label:MS[i],f:`2026-${String(m).padStart(2,"0")}-01`,t:lastOf(2026,m)}})};
   let a=f,b=t; if(mode==="day"){a=`${day.slice(0,7)}-01`;b=lastOf(2026,+day.slice(5,7))}
-  if(b>LAST&&a<=LAST) b=LAST;   // текущий месяц — только до последнего закрытого дня
+  if(!full&&b>LAST&&a<=LAST) b=LAST;   // текущий месяц — только до последнего закрытого дня
   const items=[];for(let d=a;d<=b;d=addDays(d,1)) items.push({key:d,label:String(+d.slice(8,10)),f:d,t:d});
   return {kind:"day",items};
 }
@@ -590,12 +590,14 @@ function lineChart(el,xl,ax,valueOf,stf,opts={}){
 function bars(el,xl,ax,valueOf,stf,opts={}){
   if(ax.kind==="day"&&opts.line) return lineChart(el,xl,ax,valueOf,stf,opts);
   let cols="",x="";
-  for(const it of ax.items){const v=valueOf(it);
+  const thin=window.innerWidth<720&&ax.kind==="day"&&ax.items.length>16;   // на телефоне в месяце из 30–31 дня подписи через одну, иначе строка дней шире экрана (02.12.2026)
+  let ix=-1;
+  for(const it of ax.items){ix++;const v=valueOf(it);
     const sel=ax.kind==="day"?(mode==="day"&&it.key===day):(mode==="month"&&it.key===moSel);
-    if(v==null){cols+=`<div class="col"></div>`;x+=`<span class="${sel?"sel":""}">${it.label}</span>`;continue}
+    if(v==null){cols+=`<div class="col"></div>`;x+=`<span class="${sel?"sel":""}">${thin&&ix%2&&!(ax.kind==="day"&&mode==="day"&&it.key===day)?"":it.label}</span>`;continue}
     const h=opts.h?opts.h(v):Math.max(2,v); const st=opts.stIt?opts.stIt(it,v):(stf?stf(v):"none");
     cols+=`<div class="col ${cls[st]||""}${sel?" sel":""}" data-k="${it.key}" title="${it.title||it.label}: ${fmt(v,opts.dec??1)}${opts.unit||""}"><span class="lab">${opts.lab?opts.lab(v):fmt(v,opts.dec??0)+(opts.unit||"")}</span>${opts.seg?opts.seg(it,v):`<div class="seg" style="height:${h}%"></div>`}</div>`;
-    x+=`<span class="${sel?"sel":""}">${it.label}</span>`}
+    x+=`<span class="${sel?"sel":""}">${thin&&ix%2&&!(ax.kind==="day"&&mode==="day"&&it.key===day)?"":it.label}</span>`}
   el.innerHTML=cols; xl.innerHTML=x;
   el.querySelectorAll(".col[data-k]").forEach(c=>c.onclick=()=>{const k=c.dataset.k; if(ax.kind==="day"){mode="day";day=k;mon=+k.slice(5,7)} else {mode="month";moSel=+k} renderKeep(el)});
   el.classList.toggle("auto",ax.kind==="day"); xl.classList.toggle("auto",ax.kind==="day");
@@ -835,7 +837,7 @@ function renderClDyn(f,t,A){
   let cols="",x="";
   per.forEach((p,i)=>{
     const sel=ax.kind==="day"?(mode==="day"&&p.it.key===day):(mode==="month"&&p.it.key===moSel);
-    x+=`<span class="${sel?"sel":""}">${p.it.label}</span>`;
+    x+=`<span class="${sel?"sel":""}">${(window.innerWidth<720&&ax.kind==="day"&&ax.items.length>16&&i%2&&!sel)?"":p.it.label}</span>`;   // на телефоне подписи дней через одну — иначе «1617», «2627» слипаются
     if(!p.n){cols+=`<div class="col${sel?" sel":""}"></div>`;return}
     cols+=`<div class="col${sel?" sel":""}" data-k="${p.it.key}" title="${p.it.title||p.it.label}: ${p.n}"><span class="lab">${p.n}</span>`+names.filter(n=>p.by[n]).map(n=>`<div class="seg" data-v="${n}" title="${n}: ${p.by[n]}" style="height:${p.by[n]/mx*100}%;min-height:3px;background:${color[n]}"></div>`).join("")+`</div>`});
   chart.innerHTML=cols; xl.innerHTML=x; chart.classList.toggle("auto",ax.kind==="day"); xl.classList.toggle("auto",ax.kind==="day");
@@ -1374,18 +1376,19 @@ function renderEnergy(f,t,lab){
 // ---------- оборудование: загрузка мощности линии 5 ЦРП (журнал простоев; план 15,5 ч = 930 мин в сутки; пороги Павла 07.11.2026) ----------
 const stEq=p=>p>=95?"good":p>=90?"warn":"crit";
 const eqHM=m=>{m=Math.round(m);return `${Math.floor(m/60)} ч ${String(m%60).padStart(2,"0")} мин`};
-const eqClock=m=>{m=Math.round(m);return `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`};
+const eqClock=m=>{m=((Math.round(m)%1440)+1440)%1440;return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`};   // минус = накануне: показываем время суток без «−22:−28»
 function eqAgg(f,t){
-  const rs=(DATA.equip||[]).filter(r=>inR(r.d,f,t)); if(!rs.length) return null;
+  const rs=(DATA.equip||[]).filter(r=>inR(r.d,f,t)&&r.n>0); if(!rs.length) return null;   // день без единой записи — это нет данных, а не «100 % загрузки» (02.12.2026)
   const plan=rs.reduce((a,r)=>a+r.plan,0), why={}; let n=0;
   rs.forEach(r=>r.st.forEach(([c,m,k])=>{const w=why[c]||(why[c]=[0,0]);w[0]+=m;w[1]+=k;n+=k}));
-  const stops=Math.round(Object.values(why).reduce((a,w)=>a+w[0],0)), avg=key=>{const v=rs.map(r=>r[key]).filter(x=>x!=null);return v.length?v.reduce((a,x)=>a+x,0)/v.length:null};
+  const stops=Math.round(Object.values(why).reduce((a,w)=>a+w[0],0)), avg=key=>{const v=rs.map(r=>r[key]).filter(x=>x!=null&&(key!=="s"||x>=0||rs.length===1));   // начало работы «накануне» (минус) в среднее не берём
+   return v.length?v.reduce((a,x)=>a+x,0)/v.length:null};
   return {rs,days:rs.length,plan,stops,fact:Math.max(0,plan-stops),load:Math.max(0,(plan-stops)/plan*100),n,why:Object.entries(why).sort((a,b)=>b[1][0]-a[1][0]),
     s:avg("s"),e:avg("e"),short:rs.reduce((a,r)=>a+r.ck.short,0),other:rs.reduce((a,r)=>a+r.ck.other,0),taps:rs.filter(r=>r.ck.taps),few:rs.filter(r=>r.n<15)};
 }
 function renderEquip(f,t,lab){
   const T=document.getElementById("eq-tiles"),W=document.getElementById("eq-why"),C=document.getElementById("eq-chk"); let A=eqAgg(f,t);
-  if(!A){const fb=lastDayBefore((DATA.equip||[]).map(r=>r.d),f,lab); if(fb){[f,t,lab]=fb; A=eqAgg(f,t)}}
+  if(!A){const fb=lastDayBefore((DATA.equip||[]).filter(r=>r.n>0).map(r=>r.d),f,lab); if(fb){[f,t,lab]=fb; A=eqAgg(f,t)}}
   document.getElementById("eq-note").textContent=lab+idleNote();
   const ax=axis(f,t), dm=ax.kind==="day";
   document.getElementById("eq-ct").textContent="Загрузка мощности, %"+(dm?" · по дням":" · по месяцам");
@@ -1395,7 +1398,7 @@ function renderEquip(f,t,lab){
   T.innerHTML=tile("Загрузка мощности",fmt(A.load,1)+" %",P?`${pr[2]}: ${fmt(P.load,1)} %`:`${eqHM(A.fact)} из ${eqHM(A.plan)}`,stEq(A.load))
     +tile("Время работы",eqHM(A.fact),`из ${eqHM(A.plan)} · остановки −${fmt(A.stops,0)} мин`)
     +tile("Остановки",fmt(A.n)+" шт.",`${fmt(A.stops,0)} мин · в среднем ${fmt(A.n?A.stops/A.n:0,1)} мин`)
-    +tile(one?"Начало работы":"Начало работы, в среднем",A.s!=null?eqClock(A.s):"—",one?(r0.sb==="pusk"?"пуск после «Окончания работы»":"по первой записи за сутки"):`дней ${A.days}`)
+    +tile(one?"Начало работы":"Начало работы, в среднем",A.s!=null?eqClock(A.s):"—",one?((A.s<0?"накануне · ":"")+(r0.sb==="pusk"?"пуск после «Окончания работы»":"по первой записи за сутки")):`дней ${A.days}`)
     +tile(one?"Окончание работы":"Окончание работы, в среднем",A.e!=null?eqClock(A.e):"не зафиксировано",one?(A.e!=null?(A.e>=1440?"на след. сутки · ":"")+(r0.eb==="ruchn"?"внесено вручную (кнопку не нажали)":"начало «Окончания работы»"):"нет записи «Окончание работы»"):(A.e!=null&&A.e>=1440?"после полуночи · ":"")+"по дням с записью");
   const tot=A.why.reduce((a,[c,w])=>a+w[0],0)||1, mx=Math.max(...A.why.map(([c,w])=>w[0]),1);
   const raz=n=>n%10===1&&n%100!==11?n+" раз":[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?n+" раза":n+" раз";
@@ -1420,7 +1423,7 @@ function renderBrk(f,t,lab){
   const T=document.getElementById("bk-tiles"),CE=document.getElementById("bk-ceh"),EQ=document.getElementById("bk-eq"),CK=document.getElementById("bk-chk"), A=brkAgg(f,t);
   const lastB=(DATA.brk||[]).length?DATA.brk[DATA.brk.length-1].d:null;
   document.getElementById("bk-note").textContent=lab+(lastB?" · журнал по "+dd(lastB).slice(0,5):"");
-  const ax=axis(f,t); document.getElementById("bk-ct").textContent="Время простоя по записям журнала, ч"+(ax.kind==="day"?" · по дням":" · по месяцам");
+  const ax=axis(f,t,true); document.getElementById("bk-ct").textContent="Время простоя по записям журнала, ч"+(ax.kind==="day"?" · по дням":" · по месяцам");
   const mx=Math.max(1,...ax.items.map(it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:0}));
   bars(document.getElementById("bk-chart"),document.getElementById("bk-xl"),ax,it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:null},null,{dec:1,line:true,lab:v=>(ax.kind==="day"&&window.innerWidth<720)?"":fmt(v,1),seg:(it,v)=>`<div class="seg" style="height:${Math.max(2,v/mx*100)}%;background:var(--accent)"></div>`});
   const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
