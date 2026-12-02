@@ -470,18 +470,26 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="two"><div class="hl" id="eq-why"></div><div class="hl" id="eq-chk"></div></div>
   </section>
 
+  <section class="panel" id="p-brk" hidden="">
+    <div class="ph"><h2>Оборудование: журнал простоев и поломок</h2><span class="note" id="bk-note"></span></div>
+    <div class="tiles" id="bk-tiles"></div>
+    <h3 class="ch-t" id="bk-ct"></h3><div class="chart auto" id="bk-chart"></div><div class="xl auto" id="bk-xl"></div>
+    <div class="two"><div class="hl" id="bk-ceh"></div><div class="hl" id="bk-eq"></div></div>
+    <div class="hl" id="bk-chk" style="margin-top:14px"></div>
+  </section>
+
   <section class="panel" id="p-ot" hidden="">
     <div class="ph"><h2>Охрана труда: травмы</h2><span class="note" id="ot-note"></span></div>
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=7425171582"></script>
+<script src="/MPK/director-data.js?v=1d7cc3facd"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="quality";
 // Отчёт №2 (Павел, 18.09.2026): вкладка «Качество» — полутуши, ЖКТ, обвалка для ЦРП, претензии, возвраты. Отчёт №3 (?full=1 или уже открывали в сессии) — все модули.
-const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
-const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
+const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-equip","p-brk"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
+const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-equip","p-brk"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
 const FULL3=(()=>{try{const q=new URLSearchParams(location.search).get("full"); if(q==="0"){sessionStorage.removeItem("mpkFull");return false}
   const f=q==="1"||sessionStorage.getItem("mpkFull")==="1"; if(f) sessionStorage.setItem("mpkFull","1"); return f}catch(e){return new URLSearchParams(location.search).get("full")==="1"}})();
 const SECT=(FULL3?SECTIONS_FULL:SECTIONS)[PAGE];
@@ -517,7 +525,7 @@ const _core=[...Object.keys(DATA.pt||{}),...(DATA.crp_days||[]).map(r=>r.d),...(
 // надо тоже показать на 26.09»). Чек-листы и осмотры за более поздний день не открывают его раньше времени,
 // а простой завода не отбрасывает вкладки назад — модули без данных сами показывают последние или «проверок не было».
 // (19.11.2026, Павел: «в энергоносителях даты идут не так, как в других отчётах — сделай одинаково»): календарь «Энергоносителей» — как в «Производстве»: только дни, по которым есть данные, открывается на последнем из них
-const _ENL=PAGE==="energy"?(DATA.energy||[]).filter(r=>r.st!=null||r.el>0||r.gas>0||r.co2>0).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="ceo"?(DATA.pd||[]).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():null);   // «Энергоносители» — дни с данными по энергоносителям, отчёт директору — дни производства
+const _ENL=PAGE==="energy"?(DATA.energy||[]).filter(r=>r.st!=null||r.el>0||r.gas>0||r.co2>0).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="ceo"?(DATA.pd||[]).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="equipment"?[...new Set([...(DATA.equip||[]).map(r=>r.d),...(DATA.brk||[]).map(r=>r.d)])].filter(d=>d.startsWith("2026")).sort():null));   // «Оборудование» — дни, где есть данные по линии 5 или записи журнала простоев (02.12.2026)   // «Энергоносители» — дни с данными по энергоносителям, отчёт директору — дни производства
 const LAST=(_ENL&&_ENL.length)?_ENL[_ENL.length-1]:((DATA.last_day_q&&DATA.last_day_q>(DATA.last_day||""))?DATA.last_day_q:(DATA.last_day||_core[_core.length-1]||"2026-01-01")), FIRST="2026-01-01";
 // дни для выбора — только до последнего закрытого дня (сменные чек-листы за текущий день не открывают его раньше времени)
 const DAYSET=(_ENL&&_ENL.length)?new Set(_ENL):new Set([...Object.keys(DATA.pt),...Object.keys(DATA.qual),...DATA.bio.map(r=>r.d),...DATA.voz.map(r=>r.d),...DATA.mon.cgp.map(r=>r.d),...DATA.tech.map(r=>r.d),...DATA.vyh.map(r=>r.d),...DATA.germ.map(r=>r.d),...DATA.mon.crp2.map(r=>r.d),...DATA.crp_days.map(r=>r.d),...DATA.pod.map(r=>r.d),...DATA.claims_list.map(c=>c.d),...(DATA.ot.days||[]).map(x=>x.d),...(DATA.prod_days||[]),...(DATA.energy||[]).map(r=>r.d),...(DATA.equip||[]).map(r=>r.d)].filter(d=>d<=LAST));
@@ -1402,6 +1410,47 @@ function renderEquip(f,t,lab){
   A.few.forEach(r=>ck.push(`${dd(r.d).slice(0,5)}: записей мало (${r.n}), день мог быть неполным`));
   C.innerHTML=`<h3>Проверить</h3>`+(ck.length?ck.map(x=>`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">${x}</span></div>`).join(""):'<div class="empty">замечаний нет</div>');
 }
+// ---------- оборудование: журнал простоев и поломок (ведут наладчики, ежедневно с 02.12.2026; книга «Сводный Простои МПК 2026») ----------
+function brkAgg(f,t){
+  const rs=(DATA.brk||[]).filter(r=>inR(r.d,f,t)), ok=rs.filter(r=>r.m!=null&&!r.f), none=rs.filter(r=>r.f==="none"), lng=rs.filter(r=>r.f==="long");
+  return {rs,ok,none,lng,min:ok.reduce((a,r)=>a+r.m,0),n:rs.length,big:ok.filter(r=>r.m>=60)};
+}
+function renderBrk(f,t,lab){
+  const T=document.getElementById("bk-tiles"),CE=document.getElementById("bk-ceh"),EQ=document.getElementById("bk-eq"),CK=document.getElementById("bk-chk"), A=brkAgg(f,t);
+  const lastB=(DATA.brk||[]).length?DATA.brk[DATA.brk.length-1].d:null;
+  document.getElementById("bk-note").textContent=lab+(lastB?" · журнал по "+dd(lastB).slice(0,5):"");
+  const ax=axis(f,t); document.getElementById("bk-ct").textContent="Время простоя по записям журнала, ч"+(ax.kind==="day"?" · по дням":" · по месяцам");
+  const mx=Math.max(1,...ax.items.map(it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:0}));
+  bars(document.getElementById("bk-chart"),document.getElementById("bk-xl"),ax,it=>{const a=brkAgg(it.f,it.t);return a.n?a.min/60:null},null,{dec:1,lab:v=>(ax.kind==="day"&&window.innerWidth<720)?"":fmt(v,1),seg:(it,v)=>`<div class="seg" style="height:${Math.max(2,v/mx*100)}%;background:var(--accent)"></div>`});
+  const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
+  const hm=m=>m<60?fmt(m,0)+" мин":Math.floor(m/60)+" ч "+String(Math.round(m%60)).padStart(2,"0")+" мин";
+  if(!A.n){
+    T.innerHTML='<div class="empty">В журнале простоев за этот период записей нет.</div>'; CE.innerHTML=""; EQ.innerHTML="";
+    const ds=(DATA.brk||[]).length?DATA.brk[0].d:null;
+    CK.innerHTML=`<h3>Проверить</h3><div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">${ds&&f<ds?"Журнал начинается с "+dd(ds)+".":"Записей нет: простоев не было или журнал за эти дни не вели."}</span></div>`; return}
+  const pr=prevRange(f,t), P=pr?brkAgg(pr[0],pr[1]):null, byC={}, byG={};
+  A.ok.forEach(r=>{const c=byC[r.c]||(byC[r.c]=[0,0]);c[0]+=r.m;c[1]++; const g=byG[r.g]||(byG[r.g]=[0,0,r.c]);g[0]+=r.m;g[1]++});
+  const cs=Object.entries(byC).sort((a,b)=>b[1][0]-a[1][0]), gs=Object.entries(byG).sort((a,b)=>b[1][0]-a[1][0]);
+  const bigM=A.big.reduce((a,r)=>a+r.m,0), avg=A.ok.length?A.min/A.ok.length:0;
+  T.innerHTML=tile("Время простоя",fmt(A.min/60,1)+" ч",P&&P.n?`${pr[2]}: ${fmt(P.min/60,1)} ч`:`${fmt(A.ok.length)} записей с временем`)
+    +tile("Записей в журнале",fmt(A.n)+" шт.",P&&P.n?`${pr[2]}: ${fmt(P.n)} шт.`:`в среднем ${hm(avg)} на запись`)
+    +tile("Крупные простои ≥ 1 ч",fmt(A.big.length)+" шт.",A.big.length?`${fmt(bigM/60,1)} ч · ${fmt(bigM/(A.min||1)*100,0)} % времени`:"нет")
+    +tile("Больше всего потерь",cs.length?esc(cs[0][0]):"—",cs.length?`${fmt(cs[0][1][0]/60,1)} ч · ${fmt(cs[0][1][1])} шт.`:"")
+    +tile("Самое проблемное оборудование",gs.length?esc(gs[0][0]):"—",gs.length?`${fmt(gs[0][1][0]/60,1)} ч · ${fmt(gs[0][1][1])} раз`:"");
+  const mc=cs.length?cs[0][1][0]:1;
+  CE.innerHTML=`<h3>По цехам<small>часы простоя за период</small></h3>`+(cs.length?cs.map(([c,[m,k]])=>`<div class="hr"><span class="t">${esc(c)}</span><span class="n"><b>${fmt(m/60,1)} ч</b> · ${fmt(k)} шт. · ${fmt(m/(A.min||1)*100,0)} %</span><div class="hb"><i class="o" style="width:${m/mc*100}%"></i></div></div>`).join(""):'<div class="empty">нет данных о времени</div>');
+  window.BKOPEN=window.BKOPEN||{};
+  const evs=g=>{const L=A.rs.filter(r=>r.g===g).sort((a,b)=>(b.m||0)-(a.m||0)); return `<div style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2)">`+L.map(r=>`<div style="padding:3px 0"><div style="display:flex;gap:10px;justify-content:space-between"><span>${dd(r.d).slice(0,5)}${r.t?" "+r.t:""} · ${esc(r.e)}${r.p&&r.p!=="Остановка"?" — "+esc(r.p):""}</span><span style="white-space:nowrap"><b>${r.m!=null?hm(r.m):"время не указано"}</b></span></div>${r.cs?`<div style="color:var(--ink-3)">Причина: ${esc(r.cs)}${r.ac?" · Решение: "+esc(r.ac):""}${r.pv?" · Меры: "+esc(r.pv):""}</div>`:""}</div>`).join("")+`</div>`};
+  const top=gs.slice(0,10), mg=top.length?top[0][1][0]:1;
+  EQ.innerHTML=`<h3>Оборудование<small>10 позиций с наибольшим временем · нажмите, чтобы раскрыть записи</small></h3>`+top.map(([g,[m,k]])=>`<div class="hr eqr" data-g="${esc(g)}" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">${esc(g)} <span class="car" style="color:var(--ink-3)">${window.BKOPEN[g]?"▴":"▾"}</span></span><span class="n"><b>${fmt(m/60,1)} ч</b> · ${fmt(k)} раз</span><div class="hb"><i class="o" style="width:${m/mg*100}%"></i></div></div><div class="eqd"${window.BKOPEN[g]?"":" hidden"}>${evs(g)}</div>`).join("");
+  EQ.querySelectorAll(".eqr").forEach(row=>{const tg=()=>{const g=row.dataset.g, box=row.nextElementSibling; window.BKOPEN[g]=!window.BKOPEN[g]; box.hidden=!window.BKOPEN[g]; row.querySelector(".car").textContent=window.BKOPEN[g]?"▴":"▾"}; row.onclick=tg; row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}});
+  const ck=[], raz=n=>n%10===1&&n%100!==11?n+" запись":[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?n+" записи":n+" записей";
+  if(A.none.length) ck.push(`${raz(A.none.length)} без времени устранения — в часы не вошли: ${A.none.slice(0,6).map(r=>dd(r.d).slice(0,5)+" "+esc(r.e)).join("; ")}${A.none.length>6?"; …":""}`);
+  if(A.lng.length) ck.push(`${raz(A.lng.length)} длиннее 21 ч — в часы не вошли (многодневная поломка или окончание записано раньше начала): ${A.lng.slice(0,6).map(r=>dd(r.d).slice(0,5)+" "+esc(r.e)+" "+(r.m!=null?fmt(r.m/60,1)+" ч":"")).join("; ")}${A.lng.length>6?"; …":""}`);
+  const nc=A.ok.filter(r=>!r.cs).length; if(nc) ck.push(`${raz(nc)} без причины поломки`);
+  if(f<t&&lastB){const end=t<lastB?t:lastB, have=new Set(A.rs.map(r=>r.d)); let miss=0,d=f; while(d<=end){if(!have.has(d)) miss++; d=addDays(d,1)} if(miss) ck.push(`За ${miss} из ${Math.round((utc(end)-utc(f))/86400000)+1} дней периода записей нет — журнал вёлся не каждый день, итоги могут быть занижены`)}
+  CK.innerHTML=`<h3>Проверить</h3>`+(ck.length?ck.map(x=>`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">${x}</span></div>`).join(""):'<div class="empty">замечаний нет</div>');
+}
 // ---------- переключатель ----------
 function renderPicker(){
   document.querySelectorAll(".vtab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
@@ -1431,7 +1480,7 @@ const IDLE=new Set(DATA.idle_days||[]);
 const idleNote=()=>(mode==="day"&&IDLE.has(day))?" · завод не работал":"";
 function render(){
   const [f,t,lab]=range(); document.getElementById("cur").textContent=lab+idleNote(); renderPicker();
-  if(PAGE==="quality"){renderPt(f,t,lab);renderTech(f,t,lab);renderGkt(f,t,lab);renderCrp(f,t,lab);renderPod(f,t,lab);renderMon("cgp","cg",f,t,lab);renderMon("crp2","c2",f,t,lab);renderTemp(f,t,lab);renderSm(f,t,lab)} else if(PAGE==="energy") renderEnergy(f,t,lab); else if(PAGE==="ceo") renderCeo(f,t,lab); else if(PAGE==="equipment") renderEquip(f,t,lab); else if(PAGE==="claims"){renderClaims(f,t,lab);renderVoz(f,t,lab)} else renderSafety(f,t,lab);
+  if(PAGE==="quality"){renderPt(f,t,lab);renderTech(f,t,lab);renderGkt(f,t,lab);renderCrp(f,t,lab);renderPod(f,t,lab);renderMon("cgp","cg",f,t,lab);renderMon("crp2","c2",f,t,lab);renderTemp(f,t,lab);renderSm(f,t,lab)} else if(PAGE==="energy") renderEnergy(f,t,lab); else if(PAGE==="ceo") renderCeo(f,t,lab); else if(PAGE==="equipment"){renderEquip(f,t,lab);renderBrk(f,t,lab)} else if(PAGE==="claims"){renderClaims(f,t,lab);renderVoz(f,t,lab)} else renderSafety(f,t,lab);
 }
 render();
 document.documentElement.classList.add("ready");
