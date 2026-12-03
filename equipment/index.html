@@ -499,7 +499,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=da01327503"></script>
+<script src="/MPK/director-data.js?v=559e17c434"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="equipment";
@@ -1496,13 +1496,18 @@ function renderParts(f,t,lab){
     +tile("Согласовано СД",fmt(eSd.a)+" поз.",`${rq(eSd)} · ${M(eSd.m)}`)
     +tile("Выполнено (на складе)",fmt(dnA)+" поз.",`${rq(dlP)} · ${M(dnM)}`,"good")
     +(sn0&&t>sn0?tile("Отклонено",fmt(eRej.a)+" поз.",M(eRej.m)+" · с "+dd(sn0).slice(0,5),eRej.a?"warn":""):tile("Отклонено","нет данных","даты отклонения в реестре нет, считаем со сравнения выгрузок (с "+(sn0?dd(sn0).slice(0,5):dd(P.asof).slice(0,5))+"); сейчас в статусе "+fmt(sp[4])+" поз."));
-  document.getElementById("pa-sh").innerHTML=`Состояние на ${dd(P.asof)}<span>весь реестр, не зависит от периода</span>`;
-  document.getElementById("pa-state").innerHTML=tile("Отработано",pc(wP,P.pos),`договор в ЭДО: ${fmt(wP)} из ${fmt(P.pos)} поз. · ${M(wM)}`,"good")
-    +tile("Не отработано",fmt(uP)+" поз.",`договора в ЭДО нет · ${M(uM)} по плану`+(uOld?` · дольше 3 недель: ${fmt(uOld)}`:""),uOld?"crit":"warn")
-    +tile("Выполнено, на складе",pc(sp[0],P.pos),`${fmt(sp[0])} поз. · ${M(sm[0])}`,"good")
-    +tile("Согласовано, ждёт поставки",fmt(sp[1])+" поз.",M(sm[1])+(lateP?` · срок прошёл у ${fmt(lateP)}`:""),lateP?"warn":"")
-    +tile("Отклонено, ждёт решения",fmt(sp[4])+" поз.",M(sm[4]),sp[4]?"warn":"")
-    +tile("Срок поставки прошёл",fmt(late.length)+" "+raz(late.length,"заявка","заявки","заявок"),`${fmt(lateP)} поз. согласовано, а выполнено не отмечено`,late.length?"crit":"good");
+  // второй ряд: с начала 2026 года по дату отчёта (Павел, 03.12.2026), не зависит от выбранного периода
+  const Y0="2026-01-01", tY=P.asof, EY=(P.ev||[]).filter(e=>e[0]>=Y0&&e[0]<=tY);
+  const sumY=ty=>{const o={a:0,m:0,r:new Set()}; EY.filter(e=>ty.includes(e[1])).forEach(e=>{o.a+=e[4];o.m+=e[5];o.r.add(e[2])}); return o};
+  const yNew=sumY(["new","newreq"]), yNewP=sumY(["new"]), yEdo=sumY(["edo"]), ySd=sumY(["sd"]), yRej=sumY(["rej"]);
+  const yDl=(P.dl||[]).filter(e=>e[0]>=Y0&&e[0]<=tY).reduce((o,e)=>{o.a+=e[3];o.m+=e[4];o.r.add(e[2]);return o},{a:0,m:0,r:new Set()});
+  document.getElementById("pa-sh").innerHTML=`С начала 2026 года по ${dd(tY)}<span>весь реестр, не зависит от выбранного периода</span>`;
+  document.getElementById("pa-state").innerHTML=tile("Заявок получено",fmt(R.length),`${fmt(P.pos)} поз. · весь реестр с начала 2026 года`)
+    +tile("Отработано",fmt(yEdo.a)+" поз.",`договор в ЭДО · ${rq(yEdo)} · ${M(yEdo.m)} · ${pc(yEdo.a,P.pos)} от всех позиций`,"good")
+    +tile("Согласовано СД",fmt(ySd.a)+" поз.",`${rq(ySd)} · ${M(ySd.m)}`)
+    +tile("Выполнено (на складе)",fmt(yDl.a)+" поз.",`${rq(yDl)} · ${M(yDl.m)}`,"good")
+    +tile("Отклонено",fmt(sp[4])+" поз.",M(sm[4])+" · ждёт решения",sp[4]?"warn":"")
+    +tile("Срок поставки прошёл",fmt(late.length)+" "+raz(late.length,"заявка","заявки","заявок"),`${fmt(lateP)} поз. согласовано, а выполнено не отмечено · на ${dd(P.asof)}`,late.length?"crit":"good");
   // воронка по деньгам
   const FN=[[3,"Переговоры (договор не заведён)",""],[2,"Договор на согласовании","w"],[1,"Согласован СД, ждёт поставки","o"],[0,"Выполнено","g"],[4,"Отклонено","c"]], mx=Math.max(1,...FN.map(f=>sm[f[0]]));
   document.getElementById("pa-fun").innerHTML=`<h3>Путь заявки<small>позиции и деньги по этапам</small></h3>`+FN.map(([i,n,c])=>`<div class="hr"><span class="t">${n}</span><span class="n"><b>${fmt(sp[i])}</b> поз. · ${M(sm[i])}</span><div class="hb"><i class="${c}" style="width:${Math.max(1,sm[i]/mx*100)}%"></i></div></div>`).join("");
