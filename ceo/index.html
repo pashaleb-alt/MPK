@@ -498,7 +498,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/ceo-data.js?v=ef17e1045f"></script>
+<script src="/MPK/ceo-data.js?v=ff0ebbd872"></script>
 <script>
 /* данные в ceo-data.js */
 const PAGE="ceo";
@@ -1480,58 +1480,59 @@ function renderParts(f,t,lab){
   document.getElementById("pa-note").textContent=`реестр от ${dd(P.asof)} · ${fmt(R.length)} ${raz(R.length,"заявка","заявки","заявок")}, ${fmt(P.pos)} позиций`;
   const sp=[0,0,0,0,0,0], sm=[0,0,0,0,0,0]; R.forEach(q=>q.s.forEach((v,i)=>{sp[i]+=v;sm[i]+=q.m[i]}));
   const late=R.filter(q=>q.late), lateP=late.reduce((a,q)=>a+q.late,0);
-  T.innerHTML=tile("Выполнено",pc(sp[0],P.pos),`${fmt(sp[0])} из ${fmt(P.pos)} поз. · ${M(sm[0])}`,"good")
+  const wP=R.reduce((a,q)=>a+q.wp,0), wM=R.reduce((a,q)=>a+q.wm,0), uP=R.reduce((a,q)=>a+q.uwn,0), uM=R.reduce((a,q)=>a+q.uwm,0), uOld=(P.bs||[]).reduce((a,b)=>a+b.w[4],0);
+  T.innerHTML=tile("Отработано",pc(wP,P.pos),`договор заведён в ЭДО: ${fmt(wP)} из ${fmt(P.pos)} поз. · ${M(wM)}`,"good")
+    +tile("Не отработано",fmt(uP)+" поз.",`договор в ЭДО не заведён · ${M(uM)} по плану`+(uOld?` · дольше 3 недель: ${fmt(uOld)}`:""),uOld?"crit":"warn")
     +tile("Согласовано, ждёт поставки",fmt(sp[1])+" поз.",M(sm[1])+(lateP?` · срок прошёл у ${fmt(lateP)}`:""),lateP?"warn":"")
-    +tile("Договор на согласовании",fmt(sp[2])+" поз.",M(sm[2]))
-    +tile("Переговоры с поставщиком",fmt(sp[3])+" поз.","по плану ПФХД "+M(sm[3])+" · цены не проставлены")
+    +tile("Выполнено",pc(sp[0],P.pos),`поступило ${fmt(sp[0])} поз. · ${M(sm[0])}`,"good")
     +tile("Отклонено",fmt(sp[4])+" поз.",M(sm[4])+" · нужно решение",sp[4]?"warn":"")
     +tile("Срок поставки прошёл",fmt(late.length)+" "+raz(late.length,"заявка","заявки","заявок"),`${fmt(lateP)} поз. согласовано, а выполнено не отмечено`,late.length?"crit":"good");
   // воронка по деньгам
-  const FN=[[3,"Переговоры",""],[2,"Договор на согласовании","w"],[1,"Согласован СД, ждёт поставки","o"],[0,"Выполнено","g"],[4,"Отклонено","c"]], mx=Math.max(1,...FN.map(f=>sm[f[0]]));
+  const FN=[[3,"Переговоры (договор не заведён)",""],[2,"Договор на согласовании","w"],[1,"Согласован СД, ждёт поставки","o"],[0,"Выполнено","g"],[4,"Отклонено","c"]], mx=Math.max(1,...FN.map(f=>sm[f[0]]));
   document.getElementById("pa-fun").innerHTML=`<h3>Путь заявки<small>позиции и деньги по этапам</small></h3>`+FN.map(([i,n,c])=>`<div class="hr"><span class="t">${n}</span><span class="n"><b>${fmt(sp[i])}</b> поз. · ${M(sm[i])}</span><div class="hb"><i class="${c}" style="width:${Math.max(1,sm[i]/mx*100)}%"></i></div></div>`).join("");
   // контроль: что требует внимания
   const BK=window.PAOPEN=window.PAOPEN||{};
-  // закупщики за период (03.12.2026): отработано = продвинулись этапы (договор заведён в ЭДО / согласован в ЭДО / согласован СД) по датам реестра;
+  // закупщики за период (03.12.2026): отработано = заведён договор в ЭДО (дата в колонке U реестра; решение Павла 03.12.2026);
   // выполнено и отклонено — по сравнению ежедневных выгрузок (ведётся с первой выгрузки)
   const EVL=(P.ev||[]).filter(e=>e[0]>=f&&e[0]<=t), snap0=(P.snap_days||[])[0]||null;
   const TL={edo:"договор заведён в ЭДО",ea:"согласован в ЭДО",sd:"согласован СД",new:"заявка получена",newreq:"заявка получена",newpos:"добавлены позиции",done:"выполнено (поступило)",rej:"отклонено",mv:"статус сдвинулся",back:"статус возвращён"};
   const tmap={}; R.forEach(q=>tmap[q.n]=q.t.split("; ")[0]);
   const agg=b=>{const o={proc:{},nw:{},done:{a:0,r:new Set(),m:0},rej:{a:0,r:new Set(),m:0}};
     EVL.filter(e=>e[3]===b).forEach(e=>{const ty=e[1];
-      if(ty==="edo"||ty==="ea"||ty==="sd"){const x=o.proc[e[2]]||(o.proc[e[2]]={a:0,m:0}); if(e[4]>x.a){x.a=e[4];x.m=e[5]}}
+      if(ty==="edo"){const x=o.proc[e[2]]||(o.proc[e[2]]={a:0,m:0}); if(e[4]>x.a){x.a=e[4];x.m=e[5]}}
       else if(ty==="new"||ty==="newreq"){o.nw[e[2]]=1}
       else if(ty==="done"||ty==="rej"){const x=o[ty]; x.a+=e[4]; x.r.add(e[2]); x.m+=e[5]}});
     o.pa=Object.values(o.proc).reduce((a,x)=>a+x.a,0); o.pm=Object.values(o.proc).reduce((a,x)=>a+x.m,0); return o};
   const BU=(P.bs||[]).filter(b=>b.b!=="не указан"&&(b.s.reduce((a,x)=>a+x,0)>5)), AG=BU.map(b=>[b,agg(b.b)]);
-  const lateN=(mode==="day"&&t<P.asof&&!(P.ev||[]).some(e=>e[0]>t&&["edo","ea","sd"].includes(e[1])))?`<div class="hr"><span class="t" style="white-space:normal;color:var(--crit)">В реестре от ${dd(P.asof)} после ${dd(t).slice(0,5)} нет ни одной новой отметки этапов (договор в ЭДО, согласование ЭДО, согласование СД) — ни у одного закупщика.</span></div>`:"";
+  const lateN=(mode==="day"&&t<P.asof&&!(P.ev||[]).some(e=>e[0]>t&&e[1]==="edo"))?`<div class="hr"><span class="t" style="white-space:normal;color:var(--crit)">В реестре от ${dd(P.asof)} после ${dd(t).slice(0,5)} нет ни одного нового договора в ЭДО — ни у одного закупщика.</span></div>`:"";
   const snapOk=snap0&&t>=snap0, star=snapOk&&f<snap0?"*":"";
   const cell=(v,sub)=>`<td class="num"><b>${v}</b>${sub?`<br><small>${sub}</small>`:""}</td>`;
   const tot={rq:0,pa:0,pm:0,nw:0,da:0,dr:0,dm:0};
   const trs=AG.map(([b,o])=>{const nw=Object.keys(o.nw).length, prq=Object.keys(o.proc).length; tot.rq+=prq;tot.pa+=o.pa;tot.pm+=o.pm;tot.nw+=nw;tot.da+=o.done.a;tot.dr+=o.done.r.size;tot.dm+=o.done.m;
-    return `<tr><td><b>${esc(b.b)}</b><br><small>последняя отметка этапа: ${b.last?dd(b.last).slice(0,5)+(b.last<P.asof?" · "+Math.round((utc(P.asof)-utc(b.last))/86400000)+" дн. назад":""):"—"}</small></td>`
+    return `<tr><td><b>${esc(b.b)}</b><br><small>последний договор в ЭДО: ${b.last?dd(b.last).slice(0,5)+(b.last<P.asof?" · "+Math.round((utc(P.asof)-utc(b.last))/86400000)+" дн. назад":""):"—"}</small></td>`
       +cell(fmt(prq),`${fmt(o.pa)} поз. · ${M(o.pm)}`)+cell(fmt(nw))
       +(snapOk?cell(fmt(o.done.a)+star,`${fmt(o.done.r.size)} ${raz(o.done.r.size,"заявка","заявки","заявок")} · ${M(o.done.m)}`):`<td class="num"><small>нет данных</small></td>`)
       +(snapOk?cell(fmt(o.rej.a)+star,""):`<td class="num"><small>нет данных</small></td>`)+`</tr>`}).join("");
-  document.getElementById("pa-buy").innerHTML=`<h3>Закупщики за период<small>${lab}</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Отработано заявок<br><small>этап продвинулся</small></th><th>Получено новых заявок</th><th>Выполнено, поз.<br><small>поступили</small></th><th>Отклонено, поз.</th></tr></thead><tbody>${trs}`
+  document.getElementById("pa-buy").innerHTML=`<h3>Закупщики за период<small>${lab}</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Отработано заявок<br><small>договор заведён в ЭДО</small></th><th>Получено новых заявок</th><th>Выполнено, поз.<br><small>поступили</small></th><th>Отклонено, поз.</th></tr></thead><tbody>${trs}`
     +`<tr class="tt"><td><b>Всего</b></td>${cell(fmt(tot.rq),`${fmt(tot.pa)} поз. · ${M(tot.pm)}`)}${cell(fmt(tot.nw))}${snapOk?cell(fmt(tot.da)+star,`${fmt(tot.dr)} ${raz(tot.dr,"заявка","заявки","заявок")} · ${M(tot.dm)}`):'<td class="num"><small>нет данных</small></td>'}${snapOk?cell(fmt(AG.reduce((a,x)=>a+x[1].rej.a,0))+star,""):'<td class="num"><small>нет данных</small></td>'}</tr></tbody></table></div></div>`
-    +lateN+`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">«Отработано» — по датам в реестре: заведён договор в ЭДО, согласован в ЭДО, согласован СД. «Выполнено» и «отклонено» в реестре без даты, поэтому считаются по сравнению ежедневных выгрузок: ${snap0?"сравнение есть с "+dd(snap0).slice(0,5)+(star?" (до этой даты — «нет данных», в периоде считается только с неё)":""):"первая выгрузка — "+dd(P.asof)+", цифры по выполненным появятся со следующего рабочего дня"}.</span></div>`
+    +lateN+`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">«Отработано» — заведён договор в ЭДО (по дате в реестре). Согласование в ЭДО и СД в счёт отработки не идёт, оно видно в списке «что сделано». «Выполнено» и «отклонено» в реестре без даты, поэтому считаются по сравнению ежедневных выгрузок: ${snap0?"сравнение есть с "+dd(snap0).slice(0,5)+(star?" (до этой даты — «нет данных», в периоде считается только с неё)":""):"первая выгрузка — "+dd(P.asof)+", цифры по выполненным появятся со следующего рабочего дня"}.</span></div>`
     +AG.map(([b,o])=>{const L=EVL.filter(e=>e[3]===b.b); if(!L.length) return `<div class="hr"><span class="t" style="color:var(--ink-3)">${esc(b.b)} — отметок за период нет</span></div>`;
       const k="b:"+b.b; return `<details class="pq" data-k="${esc(k)}"${window.PAOPEN[k]?" open":""}><summary class="hr"><span class="t"><b>${esc(b.b)}</b> · что сделано<br><span style="color:var(--ink-2)">${fmt(L.length)} ${raz(L.length,"запись","записи","записей")} за период</span></span></summary><div style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2)">`
       +L.sort((x,y)=>y[0].localeCompare(x[0])||x[1].localeCompare(y[1])).slice(0,60).map(e=>`<div style="padding:3px 0">${dd(e[0]).slice(0,5)} · ${TL[e[1]]||e[1]} · № ${esc(e[2])} ${esc(tmap[e[2]]||"")} · ${fmt(e[4])} поз. · ${M(e[5])}</div>`).join("")+(L.length>60?`<div>показаны 60 из ${L.length}</div>`:"")+`</div></details>`}).join("");
   // нагрузка и качество (состояние на дату файла)
-  document.getElementById("pa-load").innerHTML=`<h3>Нагрузка и качество работы<small>состояние на ${dd(P.asof)}, не зависит от периода</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Заявок<br><small>позиций</small></th><th>Выполнено</th><th>В переговорах<br><small>позиций · млн ₽</small></th><th>Ждёт поставки<br><small>позиций · млн ₽</small></th><th>Флаги</th><th>Договор: ЭДО → согласован СД</th></tr></thead><tbody>`
+  document.getElementById("pa-load").innerHTML=`<h3>Нагрузка и качество работы<small>состояние на ${dd(P.asof)}, не зависит от периода</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Заявок<br><small>позиций</small></th><th>Отработано<br><small>договор в ЭДО</small></th><th>Не отработано<br><small>поз. · млн ₽ · дольше 3 нед</small></th><th>Выполнено<br><small>поступило</small></th><th>Ждёт поставки<br><small>позиций · млн ₽</small></th><th>Флаги</th><th>Договор: ЭДО → согласован СД</th></tr></thead><tbody>`
     +BU.map(b=>{const n=b.s.reduce((a,x)=>a+x,0), fl=b.fl||{}, bad=(fl.late||0)+(fl.nego||0)+(fl.dogovor||0)+(fl.rej||0)+(fl.nodate||0);
-      return `<tr><td><b>${esc(b.b)}</b></td>${cell(fmt(b.rq),fmt(n)+" поз.")}${cell(pc(b.s[0],n),M(b.m[0]))}${cell(fmt(b.s[3]),M(b.m[3]))}${cell(fmt(b.s[1]),M(b.m[1]))}`
-      +`<td class="num">${bad?`<b style="color:var(--crit)">${bad}</b><br><small>${[fl.late?"срок поставки прошёл "+fl.late:"",fl.nego?"переговоры &gt; 3 нед "+fl.nego:"",fl.dogovor?"договор &gt; 3 нед "+fl.dogovor:"",fl.rej?"отклонено "+fl.rej:"",fl.nodate?"нет срока "+fl.nodate:""].filter(Boolean).join("<br>")}</small>`:"<b>0</b>"}</td>`
+      return `<tr><td><b>${esc(b.b)}</b></td>${cell(fmt(b.rq),fmt(n)+" поз.")}${cell(pc(b.w[0],n),`${fmt(b.w[0])} поз. · ${M(b.w[1])}`)}${cell(fmt(b.w[2]),`${M(b.w[3])}${b.w[4]?` · <span style="color:var(--crit)">${fmt(b.w[4])}</span>`:""}`)}${cell(pc(b.s[0],n),M(b.m[0]))}${cell(fmt(b.s[1]),M(b.m[1]))}`
+      +`<td class="num">${bad?`<b style="color:var(--crit)">${bad}</b><br><small>${[fl.late?"срок поставки прошёл "+fl.late:"",fl.nego?"договор не заведён &gt; 3 нед "+fl.nego:"",fl.dogovor?"договор &gt; 3 нед "+fl.dogovor:"",fl.rej?"отклонено "+fl.rej:"",fl.nodate?"нет срока "+fl.nodate:""].filter(Boolean).join("<br>")}</small>`:"<b>0</b>"}</td>`
       +`<td class="num">${b.edsd!=null?`<b>${fmt(b.edsd,0)} дн.</b><br><small>медиана</small>`:"—"}</td></tr>`}).join("")+`</tbody></table></div></div>`
-    +`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">Заявка закреплена за закупщиком, у которого больше позиций в ней. Флаги: срок поставки прошёл, договор или переговоры дольше 3 недель, отклонено, не указан срок.</span></div>`;
+    +`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">Заявка закреплена за закупщиком, у которого больше позиций в ней. «Отработано» — договор заведён в ЭДО. Флаги: срок поставки прошёл, договор не заведён или не согласован дольше 3 недель, отклонено, не указан срок.</span></div>`;
   const stg=q=>S.map((n,i)=>q.s[i]?`${n}: ${q.s[i]}`:"").filter(Boolean).join(" · ");
   const det=q=>`<div style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2)"><div>${esc(q.t)}</div><div>Позиции — ${stg(q)}</div><div>${q.dr&&!q.bt?"Получена "+dd(q.dr)+". ":""}${q.de?"Договор в ЭДО "+dd(q.de)+". ":""}${q.da?"Согласован в ЭДО "+dd(q.da)+". ":""}${q.dc?"Согласован СД "+dd(q.dc)+". ":""}${q.dp?"Срок поставки с "+dd(q.dp)+".":""}</div></div>`;
   const row=(q,why,k,mf)=>`<details class="pq"${BK[k+q.n]?" open":""} data-k="${k+q.n}"><summary class="hr"><span class="t"><b>№ ${esc(q.n)}</b>${q.pr!=null?` <span class="pr">приоритет ${esc(q.pr)}</span>`:""} · ${esc(q.t.split("; ")[0])} <span style="color:var(--ink-3)">· ${esc(Object.keys(q.bb||{}).join(", "))}</span>${q.t.includes("; ")?" и др.":""}<br><span style="color:var(--ink-2)">${why}</span></span><span class="n"><b>${M(mf(q))}</b></span></summary>${det(q)}</details>`;
   const G=[["late","Срок поставки прошёл",q=>`${q.late} поз.: срок поставки прошёл${q.lated>1?` (до ${q.lated} дн.)`:""}`,q=>q.m[1]],
            ["rej","Отклонено — нужно решение",q=>`${q.s[4]} поз. отклонено СД — снять или пересогласовать`,q=>q.m[4]],
            ["dogovor","Договор долго на согласовании",q=>`договор в ЭДО на согласовании ${q.dd} дн., больше 3 недель (обычно ${P.norms["ЭДО → согласование в ЭДО"]?P.norms["ЭДО → согласование в ЭДО"].med+"–"+P.norms["ЭДО → согласование в ЭДО"].p80:"неск."} дн.)`,q=>q.m[2]],
-           ["nego","Переговоры затянулись",q=>`${q.s[3]} поз. в переговорах, заявка с ${dd(q.dr)} (${q.bt?"не меньше ":""}${q.nd} дн.)`,q=>q.m[3]],
+           ["nego","Договор в ЭДО не заведён дольше 3 недель",q=>`${q.uwn} поз. без договора в ЭДО, заявка с ${dd(q.ud)} (${q.ubt?"не меньше ":""}${q.nd} дн.)`,q=>q.uwm],
            ["nodate","Срок поставки не указан",q=>`${q.nodate} поз. согласовано СД, а срока поставки нет`,q=>q.m[1]]];
   document.getElementById("pa-att").innerHTML=`<h3>Требует внимания<small>флаг — договор или переговоры дольше 3 недель, срок поставки позади, отклонено · по 8 крупнейших в группе · нажмите на заявку, чтобы раскрыть. «Срок прошёл» — позиции согласованы СД, срок поставки позади, а «выполнено» не отмечено: привезли — отметьте, нет — назовите новый срок</small></h3>`+G.map(([k,t,w,mf])=>{const L=R.filter(q=>q.fl.includes(k)).sort((a,b)=>mf(b)-mf(a)); if(!L.length) return "";
     return `<div class="pgh">${t} <span>${L.length} ${raz(L.length,"заявка","заявки","заявок")} · ${M(L.reduce((a,q)=>a+mf(q),0))}</span></div>`+L.slice(0,8).map(q=>row(q,w(q),k,mf)).join("")+(L.length>8?`<div class="hr"><span class="t" style="color:var(--ink-3)">ещё ${L.length-8} — меньшие по сумме</span></div>`:"")}).join("")||'<div class="empty">Замечаний нет.</div>';
