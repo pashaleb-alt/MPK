@@ -248,6 +248,8 @@ svg.ln text{font-size:13px;font-weight:600;fill:var(--ink);font-variant-numeric:
 /* до первой отрисовки скриптом содержимое скрыто; страховка — показать через 1,5 с при любой ошибке */
 html.solo .dashnav{display:none!important} html.solo .wrap{padding-top:20px!important}   /* ?solo=1 — страница без меню других вкладок (для подрядчика, 16.11.2026) */
 .wrap{opacity:0;animation:mpkReveal 0s 1.5s forwards} html.ready .wrap{opacity:1;animation:none} @keyframes mpkReveal{to{opacity:1}}
+.pq{margin:0} .pq summary{list-style:none;cursor:pointer;padding:4px 0;border-top:1px solid var(--line)} .pq summary::-webkit-details-marker{display:none} .pq summary .t::before{content:"▸ ";color:var(--ink-3)} .pq[open] summary .t::before{content:"▾ "} .pq .pr{font-size:11px;font-weight:700;color:var(--accent);margin-left:4px}
+.pgh{font-size:13px;font-weight:700;margin:12px 0 2px} .pgh span{font-weight:500;color:var(--ink-3);margin-left:6px;font-size:12px}
 [hidden]{display:none!important}   /* иначе .hl{display:grid} перебивает атрибут hidden — список травм не сворачивался (17.09.2026) */
 </style>
 <script>if(/tgWebApp/.test(location.hash)){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=function(){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}};document.head.appendChild(s)}</script>
@@ -479,18 +481,27 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="two"><div class="hl" id="eq-why"></div><div class="hl" id="eq-chk"></div></div>
   </section>
 
+  <section class="panel" id="p-parts" hidden="">
+    <div class="ph"><h2>Запчасти: контроль отработки заявок РМЦ МПК</h2><span class="note" id="pa-note"></span></div>
+    <div class="tiles" id="pa-tiles"></div>
+    <div class="two"><div class="hl" id="pa-fun"></div><div class="hl" id="pa-dyn"></div></div>
+    <div class="hl" id="pa-att" style="margin-top:14px"></div>
+    <div class="two"><div class="hl" id="pa-pri"></div><div class="hl" id="pa-neck"></div></div>
+    <div class="hl" id="pa-bud" style="margin-top:14px"></div>
+  </section>
+
   <section class="panel" id="p-ot" hidden="">
     <div class="ph"><h2>Охрана труда: травмы</h2><span class="note" id="ot-note"></span></div>
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=636a728faa"></script>
+<script src="/MPK/director-data.js?v=d358afa961"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="quality";
 // Отчёт №2 (Павел, 18.09.2026): вкладка «Качество» — полутуши, ЖКТ, обвалка для ЦРП, претензии, возвраты. Отчёт №3 (?full=1 или уже открывали в сессии) — все модули.
-const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
-const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"]};
+const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"],parts:["p-parts"]};
+const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"],parts:["p-parts"]};
 const FULL3=(()=>{try{const q=new URLSearchParams(location.search).get("full"); if(q==="0"){sessionStorage.removeItem("mpkFull");return false}
   const f=q==="1"||sessionStorage.getItem("mpkFull")==="1"; if(f) sessionStorage.setItem("mpkFull","1"); return f}catch(e){return new URLSearchParams(location.search).get("full")==="1"}})();
 const SECT=(FULL3?SECTIONS_FULL:SECTIONS)[PAGE];
@@ -1456,6 +1467,66 @@ function renderBrk(f,t,lab){
   if(f<t&&lastB){const end=t<lastB?t:lastB, have=new Set(A.rs.map(r=>r.d)); let miss=0,d=f; while(d<=end){if(!have.has(d)) miss++; d=addDays(d,1)} if(miss) ck.push(`За ${miss} из ${Math.round((utc(end)-utc(f))/86400000)+1} дней периода записей нет — журнал вёлся не каждый день, итоги могут быть занижены`)}
   CK.innerHTML=`<h3>Проверить</h3>`+(ck.length?ck.map(x=>`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-2)">${x}</span></div>`).join(""):'<div class="empty">замечаний нет</div>');
 }
+// ---------- запчасти: контроль отработки заявок РМЦ МПК (03.12.2026) ----------
+function renderParts(){
+  const P=DATA.parts, esc=x=>String(x==null?"":x).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
+  const T=document.getElementById("pa-tiles"); if(!P){T.innerHTML='<div class="empty">Реестр заявок не загружен.</div>';return}
+  const R=P.reqs, S=P.st, M=v=>fmt(v/1e6,1)+" млн ₽", pc=(a,b)=>b?fmt(a/b*100,0)+" %":"—";
+  const raz=(n,a,b,c)=>n%10===1&&n%100!==11?a:[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?b:c;
+  document.getElementById("pa-note").textContent=`состояние на ${dd(P.asof)} (не зависит от периода) · ${fmt(R.length)} ${raz(R.length,"заявка","заявки","заявок")}, ${fmt(P.pos)} позиций`;
+  const sp=[0,0,0,0,0,0], sm=[0,0,0,0,0,0]; R.forEach(q=>q.s.forEach((v,i)=>{sp[i]+=v;sm[i]+=q.m[i]}));
+  const late=R.filter(q=>q.late), lateP=late.reduce((a,q)=>a+q.late,0);
+  T.innerHTML=tile("Выполнено",pc(sp[0],P.pos),`${fmt(sp[0])} из ${fmt(P.pos)} поз. · ${M(sm[0])}`,"good")
+    +tile("Согласовано, ждёт поставки",fmt(sp[1])+" поз.",M(sm[1])+(lateP?` · срок прошёл у ${fmt(lateP)}`:""),lateP?"warn":"")
+    +tile("Договор на согласовании",fmt(sp[2])+" поз.",M(sm[2]))
+    +tile("Переговоры с поставщиком",fmt(sp[3])+" поз.","по плану ПФХД "+M(sm[3])+" · цены не проставлены")
+    +tile("Отклонено",fmt(sp[4])+" поз.",M(sm[4])+" · нужно решение",sp[4]?"warn":"")
+    +tile("Срок поставки прошёл",fmt(late.length)+" "+raz(late.length,"заявка","заявки","заявок"),`${fmt(lateP)} поз. согласовано, а выполнено не отмечено`,late.length?"crit":"good");
+  // воронка по деньгам
+  const FN=[[3,"Переговоры",""],[2,"Договор на согласовании","w"],[1,"Согласован СД, ждёт поставки","o"],[0,"Выполнено","g"],[4,"Отклонено","c"]], mx=Math.max(1,...FN.map(f=>sm[f[0]]));
+  document.getElementById("pa-fun").innerHTML=`<h3>Путь заявки<small>позиции и деньги по этапам</small></h3>`+FN.map(([i,n,c])=>`<div class="hr"><span class="t">${n}</span><span class="n"><b>${fmt(sp[i])}</b> поз. · ${M(sm[i])}</span><div class="hb"><i class="${c}" style="width:${Math.max(1,sm[i]/mx*100)}%"></i></div></div>`).join("");
+  // движение
+  const dy=P.dyn||{}, H=P.hist||[], DY=document.getElementById("pa-dyn");
+  const dl=(k,t)=>{const x=dy[k]; if(!x) return ""; return `<div class="hr"><span class="t">${t} (с ${dd(x.from).slice(0,5)})</span><span class="n">выполнено в ${x.done.length} ${raz(x.done.length,"заявке","заявках","заявках")}${x.done.length?" (+"+fmt(x.done.reduce((a,b)=>a+b[1],0))+" поз.)":""} · продвинулось ${x.moved.length} · новых ${x.new.length}</span></div>`};
+  DY.innerHTML=`<h3>Движение<small>что сдвинулось между ежедневными выгрузками</small></h3>`+(dl("day","За сутки")+dl("week","За неделю")||`<div class="empty">Сравнение копится: первая выгрузка — ${dd(P.asof)}. Со следующего рабочего дня здесь будет видно, сколько позиций выполнено и какие заявки сдвинулись.</div>`)
+    +(H.length>1?`<div class="hr"><span class="t" style="color:var(--ink-3)">Динамика</span><span class="n">${H.slice(-5).map(h=>dd(h.d).slice(0,5)+": "+pc(h.s[0],h.s.reduce((a,b)=>a+b,0))).join(" · ")}</span></div>`:"");
+  // контроль: что требует внимания
+  const BK=window.PAOPEN=window.PAOPEN||{};
+  const stg=q=>S.map((n,i)=>q.s[i]?`${n}: ${q.s[i]}`:"").filter(Boolean).join(" · ");
+  const det=q=>`<div style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2)"><div>${esc(q.t)}</div><div>Позиции — ${stg(q)}</div><div>${q.dr&&!q.bt?"Получена "+dd(q.dr)+". ":""}${q.de?"Договор в ЭДО "+dd(q.de)+". ":""}${q.da?"Согласован в ЭДО "+dd(q.da)+". ":""}${q.dc?"Согласован СД "+dd(q.dc)+". ":""}${q.dp?"Срок поставки с "+dd(q.dp)+".":""}</div></div>`;
+  const row=(q,why,k,mf)=>`<details class="pq"${BK[k+q.n]?" open":""} data-k="${k+q.n}"><summary class="hr"><span class="t"><b>№ ${esc(q.n)}</b>${q.pr!=null?` <span class="pr">приоритет ${esc(q.pr)}</span>`:""} · ${esc(q.t.split("; ")[0])}${q.t.includes("; ")?" и др.":""}<br><span style="color:var(--ink-2)">${why}</span></span><span class="n"><b>${M(mf(q))}</b></span></summary>${det(q)}</details>`;
+  const G=[["late","Срок поставки прошёл",q=>`${q.late} поз.: срок поставки прошёл${q.lated>1?` (до ${q.lated} дн.)`:""}`,q=>q.m[1]],
+           ["rej","Отклонено — нужно решение",q=>`${q.s[4]} поз. отклонено СД — снять или пересогласовать`,q=>q.m[4]],
+           ["dogovor","Договор долго на согласовании",q=>`договор в ЭДО на согласовании ${q.dd} дн. (обычно ${P.norms["ЭДО → согласование в ЭДО"]?P.norms["ЭДО → согласование в ЭДО"].med+"–"+P.norms["ЭДО → согласование в ЭДО"].p80:"неск."} дн.)`,q=>q.m[2]],
+           ["nego","Переговоры затянулись",q=>`${q.s[3]} поз. в переговорах, заявка с ${dd(q.dr)} (${q.nd} дн.)`,q=>q.m[3]],
+           ["nodate","Срок поставки не указан",q=>`${q.nodate} поз. согласовано СД, а срока поставки нет`,q=>q.m[1]]];
+  document.getElementById("pa-att").innerHTML=`<h3>Требует внимания<small>по 8 крупнейших в группе · нажмите на заявку, чтобы раскрыть. «Срок прошёл» — позиции согласованы СД, срок поставки позади, а «выполнено» не отмечено: привезли — отметьте, нет — назовите новый срок</small></h3>`+G.map(([k,t,w,mf])=>{const L=R.filter(q=>q.fl.includes(k)).sort((a,b)=>mf(b)-mf(a)); if(!L.length) return "";
+    return `<div class="pgh">${t} <span>${L.length} ${raz(L.length,"заявка","заявки","заявок")} · ${M(L.reduce((a,q)=>a+mf(q),0))}</span></div>`+L.slice(0,8).map(q=>row(q,w(q),k,mf)).join("")+(L.length>8?`<div class="hr"><span class="t" style="color:var(--ink-3)">ещё ${L.length-8} — меньшие по сумме</span></div>`:"")}).join("")||'<div class="empty">Замечаний нет.</div>';
+  // очередь по приоритету
+  const PR=R.filter(q=>q.pr!=null).sort((a,b)=>{const x=typeof a.pr==="number"?a.pr:99,y=typeof b.pr==="number"?b.pr:99;return x-y||String(a.pr).localeCompare(String(b.pr))});
+  const done=q=>q.s[0]>0&&q.s[0]+q.s[4]>=q.np, prog=q=>`${q.s[0]} из ${q.np} поз.`;
+  const open=PR.filter(q=>!done(q)), dn=PR.length-open.length;
+  document.getElementById("pa-pri").innerHTML=`<h3>Очередь по приоритету<small>листа «Приоритет заявок МПК»: выполнено ${dn} из ${PR.length}</small></h3>`+(open.length?open.slice(0,14).map(q=>`<div class="hr"><span class="t"><b>${esc(q.pr)}.</b> № ${esc(q.n)} · ${esc(q.t.split("; ")[0])}</span><span class="n">${(q.fl.includes("late")?'<b style="color:var(--crit)">срок прошёл</b> · ':"")+prog(q)}</span></div>`).join("")+(open.length>14?`<div class="hr"><span class="t" style="color:var(--ink-3)">и ещё ${open.length-14}</span></div>`:""):'<div class="empty">Все заявки из очереди выполнены.</div>');
+  // узкие места
+  const nk=Object.entries(P.norms||{});
+  const dgv=R.filter(q=>q.s[2]), ngt=R.filter(q=>q.s[3]);
+  document.getElementById("pa-neck").innerHTML=`<h3>Где застревает<small>сколько дней занимает этап в уже выполненных заявках</small></h3>`
+    +nk.map(([n,v])=>`<div class="hr"><span class="t">${n}</span><span class="n">в среднем <b>${fmt(v.med,0)}</b> дн. · у 80 % до ${fmt(v.p80,0)} дн. <span style="color:var(--ink-3)">(${v.n} заявок)</span></span></div>`).join("")
+    +`<div class="hr"><span class="t">Сейчас на согласовании договора</span><span class="n"><b>${dgv.length}</b> ${raz(dgv.length,"заявка","заявки","заявок")} · ${M(dgv.reduce((a,q)=>a+q.m[2],0))}</span></div>`
+    +`<div class="hr"><span class="t">Сейчас в переговорах (договор не заведён)</span><span class="n"><b>${ngt.length}</b> ${raz(ngt.length,"заявка","заявки","заявок")} · ${M(ngt.reduce((a,q)=>a+q.m[3],0))} по плану</span></div>`
+    +`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">Самый длинный этап — от согласования СД до поставки; согласование договора — несколько дней. Больше всего позиций и денег стоит на переговорах: цен там нет, сроков нет.</span></div>`;
+  // бюджет
+  const A=R.reduce((a,q)=>{a.op+=q.op;a.of+=q.of;a.off+=q.off;return a},{op:0,of:0,off:0});
+  const ov=R.filter(q=>q.op&&q.of-q.op>0).sort((a,b)=>(b.of-b.op)-(a.of-a.op)).slice(0,8), dev=A.op?(A.of/A.op-1)*100:0;
+  document.getElementById("pa-bud").innerHTML=`<h3>Бюджет<small>план ПФХД против факта · по позициям, где есть и то и другое</small></h3><div class="tiles">`
+    +tile("План ПФХД под заявки",M(P.plan),"все позиции реестра")
+    +tile("Факт: выполнено и согласовано",M(sm[0]+sm[1]),`выполнено ${M(sm[0])}`)
+    +tile("Отклонение факта от плана",(dev>=0?"+":"")+fmt(dev,0)+" %",`${M(A.of)} против ${M(A.op)}`,dev>10?"warn":"")
+    +tile("Вне ПФХД",fmt(A.off)+" поз.","аварийные закупки, инвестиции")+`</div>`
+    +`<div class="pgh">Заявки с наибольшим превышением плана</div>`+ov.map(q=>`<div class="hr"><span class="t"><b>№ ${esc(q.n)}</b> · ${esc(q.t.split("; ")[0])}</span><span class="n">+${M(q.of-q.op)} <span style="color:var(--ink-3)">(${M(q.of)} при плане ${M(q.op)})</span></span></div>`).join("")
+    +`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">Освоение годового лимита ПФХД по РМЦ МПК показать пока нельзя: в листе «освоение бюджета» нет плана и факта за 2026 год. Назовите годовой лимит — добавлю шкалу.</span></div>`;
+  document.querySelectorAll("#p-parts details.pq").forEach(d=>d.addEventListener("toggle",()=>{BK[d.dataset.k]=d.open}));
+}
 // ---------- переключатель ----------
 function renderPicker(){
   document.querySelectorAll(".vtab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
@@ -1489,8 +1560,9 @@ function fitTiles(){document.querySelectorAll(".tile .v").forEach(el=>{if(!el.of
   let s=fit(); if(s<base-5&&!tl.classList.contains("big")){tl.style.gridColumn="1/-1"; s=fit()}   // не влезает — плитка на всю строку, шрифт подбираем заново
   el.style.overflowWrap=""; if(el.scrollWidth>el.clientWidth+1) el.style.overflowWrap="anywhere"})}
 function render(){
-  const [f,t,lab]=range(); document.getElementById("cur").textContent=lab+idleNote(); renderPicker();
-  if(PAGE==="quality"){renderPt(f,t,lab);renderTech(f,t,lab);renderGkt(f,t,lab);renderCrp(f,t,lab);renderPod(f,t,lab);renderMon("cgp","cg",f,t,lab);renderMon("crp2","c2",f,t,lab);renderTemp(f,t,lab);renderSm(f,t,lab)} else if(PAGE==="energy") renderEnergy(f,t,lab); else if(PAGE==="ceo") renderCeo(f,t,lab); else if(PAGE==="equipment"){renderBrk(f,t,lab);renderEquip(f,t,lab)} else if(PAGE==="claims"){renderClaims(f,t,lab);renderVoz(f,t,lab)} else renderSafety(f,t,lab);
+  const [f,t,lab]=range(); if(PAGE==="parts"){const pk=document.querySelector(".picker"); if(pk) pk.hidden=true}   // реестр заявок не зависит от выбранного периода
+  document.getElementById("cur").textContent=lab+idleNote(); renderPicker();
+  if(PAGE==="quality"){renderPt(f,t,lab);renderTech(f,t,lab);renderGkt(f,t,lab);renderCrp(f,t,lab);renderPod(f,t,lab);renderMon("cgp","cg",f,t,lab);renderMon("crp2","c2",f,t,lab);renderTemp(f,t,lab);renderSm(f,t,lab)} else if(PAGE==="energy") renderEnergy(f,t,lab); else if(PAGE==="ceo") renderCeo(f,t,lab); else if(PAGE==="parts") renderParts(); else if(PAGE==="equipment"){renderBrk(f,t,lab);renderEquip(f,t,lab)} else if(PAGE==="claims"){renderClaims(f,t,lab);renderVoz(f,t,lab)} else renderSafety(f,t,lab);
   fitTiles();
 }
 render();
