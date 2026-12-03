@@ -498,7 +498,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=f9a73ec1ac"></script>
+<script src="/MPK/director-data.js?v=568917cf1d"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="energy";
@@ -1503,7 +1503,7 @@ function renderParts(f,t,lab){
       else if(ty==="new"||ty==="newreq"){o.nw[e[2]]=1}
       else if(ty==="done"||ty==="rej"){const x=o[ty]; x.a+=e[4]; x.r.add(e[2]); x.m+=e[5]}});
     o.pa=Object.values(o.proc).reduce((a,x)=>a+x.a,0); o.pm=Object.values(o.proc).reduce((a,x)=>a+x.m,0); return o};
-  const BU=(P.bs||[]).filter(b=>b.b!=="не указан"&&(b.s.reduce((a,x)=>a+x,0)>5)), AG=BU.map(b=>[b,agg(b.b)]);
+  const BL=(P.bs||[]).filter(b=>b.b!=="не указан"&&(b.s.reduce((a,x)=>a+x,0)>5)), BU=BL.filter(b=>!b.left), AG=BU.map(b=>[b,agg(b.b)]);
   const lateN=(mode==="day"&&t<P.asof&&!(P.ev||[]).some(e=>e[0]>t&&e[1]==="edo"))?`<div class="hr"><span class="t" style="white-space:normal;color:var(--crit)">В реестре от ${dd(P.asof)} после ${dd(t).slice(0,5)} нет ни одного нового договора в ЭДО — ни у одного закупщика.</span></div>`:"";
   const snapOk=snap0&&t>=snap0, star=snapOk&&f<snap0?"*":"";
   const cell=(v,sub)=>`<td class="num"><b>${v}</b>${sub?`<br><small>${sub}</small>`:""}</td>`;
@@ -1521,10 +1521,11 @@ function renderParts(f,t,lab){
       +L.sort((x,y)=>y[0].localeCompare(x[0])||x[1].localeCompare(y[1])).slice(0,60).map(e=>`<div style="padding:3px 0">${dd(e[0]).slice(0,5)} · ${TL[e[1]]||e[1]} · № ${esc(e[2])} ${esc(tmap[e[2]]||"")} · ${fmt(e[4])} поз. · ${M(e[5])}</div>`).join("")+(L.length>60?`<div>показаны 60 из ${L.length}</div>`:"")+`</div></details>`}).join("");
   // нагрузка и качество (состояние на дату файла)
   document.getElementById("pa-load").innerHTML=`<h3>Нагрузка и качество работы<small>состояние на ${dd(P.asof)}, не зависит от периода</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Заявок<br><small>позиций</small></th><th>Отработано<br><small>договор в ЭДО</small></th><th>Не отработано<br><small>поз. · млн ₽ · дольше 3 нед</small></th><th>Выполнено<br><small>поступило</small></th><th>Ждёт поставки<br><small>позиций · млн ₽</small></th><th>Флаги</th><th>Договор: ЭДО → согласован СД</th></tr></thead><tbody>`
-    +BU.map(b=>{const n=b.s.reduce((a,x)=>a+x,0), fl=b.fl||{}, bad=(fl.late||0)+(fl.nego||0)+(fl.dogovor||0)+(fl.rej||0)+(fl.nodate||0);
-      return `<tr><td><b>${esc(b.b)}</b></td>${cell(fmt(b.rq),fmt(n)+" поз.")}${cell(pc(b.w[0],n),`${fmt(b.w[0])} поз. · ${M(b.w[1])}`)}${cell(fmt(b.w[2]),`${M(b.w[3])}${b.w[4]?` · <span style="color:var(--crit)">${fmt(b.w[4])}</span>`:""}`)}${cell(pc(b.s[0],n),M(b.m[0]))}${cell(fmt(b.s[1]),M(b.m[1]))}`
+    +BL.map(b=>{const n=b.s.reduce((a,x)=>a+x,0), fl=b.fl||{}, bad=(fl.late||0)+(fl.nego||0)+(fl.dogovor||0)+(fl.rej||0)+(fl.nodate||0);
+      return `<tr${b.left?' style="color:var(--ink-3)"':""}><td><b>${esc(b.b)}</b>${b.left?`<br><small>выбыл в ${["январе","феврале","марте","апреле","мае","июне","июле","августе","сентябре","октябре","ноябре","декабре"][+b.left.slice(5,7)-1]} — без оценки</small>`:""}</td>${cell(fmt(b.rq),fmt(n)+" поз.")}${cell(pc(b.w[0],n),`${fmt(b.w[0])} поз. · ${M(b.w[1])}`)}${cell(fmt(b.w[2]),`${M(b.w[3])}${b.w[4]?` · <span style="color:var(--crit)">${fmt(b.w[4])}</span>`:""}`)}${cell(pc(b.s[0],n),M(b.m[0]))}${cell(fmt(b.s[1]),M(b.m[1]))}`
       +`<td class="num">${bad?`<b style="color:var(--crit)">${bad}</b><br><small>${[fl.late?"срок поставки прошёл "+fl.late:"",fl.nego?"договор не заведён &gt; 3 нед "+fl.nego:"",fl.dogovor?"договор &gt; 3 нед "+fl.dogovor:"",fl.rej?"отклонено "+fl.rej:"",fl.nodate?"нет срока "+fl.nodate:""].filter(Boolean).join("<br>")}</small>`:"<b>0</b>"}</td>`
       +`<td class="num">${b.edsd!=null?`<b>${fmt(b.edsd,0)} дн.</b><br><small>медиана</small>`:"—"}</td></tr>`}).join("")+`</tbody></table></div></div>`
+    +(()=>{const L=BL.filter(b=>b.left); if(!L.length) return ""; const n=L.reduce((a,b)=>a+b.w[2],0), m=L.reduce((a,b)=>a+b.w[3],0), rq=R.filter(q=>q.uwn&&L.some(b=>b.b===q.b)).length; return n?`<div class="hr"><span class="t" style="white-space:normal;color:var(--crit)"><b>Без исполнителя:</b> ${fmt(n)} поз. · ${M(m)} по плану · ${fmt(rq)} ${raz(rq,"заявка","заявки","заявок")} закреплены за выбывшим закупщиком (${esc(L.map(b=>b.b).join(", "))}) — нужно перераспределить.</span></div>`:""})()
     +`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">Заявка закреплена за закупщиком, у которого больше позиций в ней. «Отработано» — договор заведён в ЭДО. Флаги: срок поставки прошёл, договор не заведён или не согласован дольше 3 недель, отклонено, не указан срок.</span></div>`;
   const stg=q=>S.map((n,i)=>q.s[i]?`${n}: ${q.s[i]}`:"").filter(Boolean).join(" · ");
   const det=q=>`<div style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2)"><div>${esc(q.t)}</div><div>Позиции — ${stg(q)}</div><div>${q.dr&&!q.bt?"Получена "+dd(q.dr)+". ":""}${q.de?"Договор в ЭДО "+dd(q.de)+". ":""}${q.da?"Согласован в ЭДО "+dd(q.da)+". ":""}${q.dc?"Согласован СД "+dd(q.dc)+". ":""}${q.dp?"Срок поставки с "+dd(q.dp)+".":""}</div></div>`;
