@@ -499,7 +499,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=8799e69be1"></script>
+<script src="/MPK/director-data.js?v=5b79c2004c"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="quality";
@@ -541,7 +541,7 @@ const _core=[...Object.keys(DATA.pt||{}),...(DATA.crp_days||[]).map(r=>r.d),...(
 // надо тоже показать на 26.09»). Чек-листы и осмотры за более поздний день не открывают его раньше времени,
 // а простой завода не отбрасывает вкладки назад — модули без данных сами показывают последние или «проверок не было».
 // (19.11.2026, Павел: «в энергоносителях даты идут не так, как в других отчётах — сделай одинаково»): календарь «Энергоносителей» — как в «Производстве»: только дни, по которым есть данные, открывается на последнем из них
-const _ENL=PAGE==="energy"?(DATA.energy||[]).filter(r=>r.st!=null||r.el>0||r.gas>0||r.co2>0).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="ceo"?(DATA.pd||[]).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="parts"?[...new Set([...((DATA.parts&&DATA.parts.ev)||[]).map(e=>e[0]),...(DATA.parts?[DATA.parts.asof]:[])])].filter(d=>d.startsWith("2026")).sort():(PAGE==="equipment"?[...new Set([...(DATA.equip||[]).map(r=>r.d),...(DATA.brk||[]).map(r=>r.d)])].filter(d=>d.startsWith("2026")).sort():null)));   // «Оборудование» — дни, где есть данные по линии 5 или записи журнала простоев (02.12.2026)   // «Энергоносители» — дни с данными по энергоносителям, отчёт директору — дни производства
+const _ENL=PAGE==="energy"?(DATA.energy||[]).filter(r=>r.st!=null||r.el>0||r.gas>0||r.co2>0).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="ceo"?(DATA.pd||[]).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="parts"?[...new Set([...((DATA.parts&&DATA.parts.ev)||[]).map(e=>e[0]),...((DATA.parts&&DATA.parts.dl)||[]).map(e=>e[0]).filter(d=>d<=DATA.parts.asof),...(DATA.parts?[DATA.parts.asof]:[])])].filter(d=>d.startsWith("2026")).sort():(PAGE==="equipment"?[...new Set([...(DATA.equip||[]).map(r=>r.d),...(DATA.brk||[]).map(r=>r.d)])].filter(d=>d.startsWith("2026")).sort():null)));   // «Оборудование» — дни, где есть данные по линии 5 или записи журнала простоев (02.12.2026)   // «Энергоносители» — дни с данными по энергоносителям, отчёт директору — дни производства
 const LAST=(_ENL&&_ENL.length)?_ENL[_ENL.length-1]:((DATA.last_day_q&&DATA.last_day_q>(DATA.last_day||""))?DATA.last_day_q:(DATA.last_day||_core[_core.length-1]||"2026-01-01")), FIRST="2026-01-01";
 // дни для выбора — только до последнего закрытого дня (сменные чек-листы за текущий день не открывают его раньше времени)
 const DAYSET=(_ENL&&_ENL.length)?new Set(_ENL):new Set([...Object.keys(DATA.pt),...Object.keys(DATA.qual),...DATA.bio.map(r=>r.d),...DATA.voz.map(r=>r.d),...DATA.mon.cgp.map(r=>r.d),...DATA.tech.map(r=>r.d),...DATA.vyh.map(r=>r.d),...DATA.germ.map(r=>r.d),...DATA.mon.crp2.map(r=>r.d),...DATA.crp_days.map(r=>r.d),...DATA.pod.map(r=>r.d),...DATA.claims_list.map(c=>c.d),...(DATA.ot.days||[]).map(x=>x.d),...(DATA.prod_days||[]),...(DATA.energy||[]).map(r=>r.d),...(DATA.equip||[]).map(r=>r.d)].filter(d=>d<=LAST));
@@ -1483,18 +1483,18 @@ function renderParts(f,t,lab){
   const late=R.filter(q=>q.late), lateP=late.reduce((a,q)=>a+q.late,0);
   const wP=R.reduce((a,q)=>a+q.wp,0), wM=R.reduce((a,q)=>a+q.wm,0), uP=R.reduce((a,q)=>a+q.uwn,0), uM=R.reduce((a,q)=>a+q.uwm,0), uOld=(P.bs||[]).reduce((a,b)=>a+b.w[4],0);
   // плитки за выбранный период (Павел, 03.12.2026: «учитывать все по выбранному отчётному периоду»): события по датам реестра;
-  // «выполнено» (= на складе) — до первой выгрузки по плановой дате поставки, дальше по сравнению выгрузок; «отклонено» — только по сравнению выгрузок
+  // «выполнено» (= на складе) — по фактической дате прихода (колонка Z реестра); «отклонено» — только по сравнению выгрузок
   const EP=(P.ev||[]).filter(e=>e[0]>=f&&e[0]<=t), sn0=(P.snap_days||[])[0]||null;
   const sumE=ty=>{const o={a:0,m:0,r:new Set()}; EP.filter(e=>ty.includes(e[1])).forEach(e=>{o.a+=e[4];o.m+=e[5];o.r.add(e[2])}); return o};
-  const eNew=sumE(["new","newreq"]), eNewP=sumE(["new"]), eEdo=sumE(["edo"]), eSd=sumE(["sd"]), eRej=sumE(["rej"]), eDn=sumE(["done"]);
+  const eNew=sumE(["new","newreq"]), eNewP=sumE(["new"]), eEdo=sumE(["edo"]), eSd=sumE(["sd"]), eRej=sumE(["rej"]);
   const dlP=(P.dl||[]).filter(e=>e[0]>=f&&e[0]<=t).reduce((o,e)=>{o.a+=e[3];o.m+=e[4];o.r.add(e[2]);return o},{a:0,m:0,r:new Set()});
-  const dnA=dlP.a+eDn.a, dnM=dlP.m+eDn.m, hasEx=sn0&&t>sn0, hasPr=!sn0||f<=sn0;
+  const dnA=dlP.a, dnM=dlP.m;
   const rq=o=>`${fmt(o.r.size)} ${raz(o.r.size,"заявка","заявки","заявок")}`;
   document.getElementById("pa-ph").innerHTML=`За период: ${lab}<span>события по датам реестра</span>`;
   T.innerHTML=tile("Заявок получено",fmt(eNew.r.size),`${fmt(eNewP.a)} поз.`+(sn0&&f<sn0?" · пакетная дата 23.09 не считается":""))
     +tile("Отработано",fmt(eEdo.a)+" поз.",`договор заведён в ЭДО · ${rq(eEdo)} · ${M(eEdo.m)}`,"good")
     +tile("Согласовано СД",fmt(eSd.a)+" поз.",`${rq(eSd)} · ${M(eSd.m)}`)
-    +tile("Выполнено (на складе)",fmt(dnA)+" поз.",`${M(dnM)}`+(hasPr?" · до "+(sn0?dd(sn0).slice(0,5):"первой выгрузки")+" по плановой дате поставки":"")+(hasEx?" · после — по отметке «выполнено»":""),"good")
+    +tile("Выполнено (на складе)",fmt(dnA)+" поз.",`${rq(dlP)} · ${M(dnM)}`,"good")
     +(sn0&&t>sn0?tile("Отклонено",fmt(eRej.a)+" поз.",M(eRej.m)+" · с "+dd(sn0).slice(0,5),eRej.a?"warn":""):tile("Отклонено","нет данных","даты отклонения в реестре нет, считаем со сравнения выгрузок (с "+(sn0?dd(sn0).slice(0,5):dd(P.asof).slice(0,5))+"); сейчас в статусе "+fmt(sp[4])+" поз."));
   document.getElementById("pa-sh").innerHTML=`Состояние на ${dd(P.asof)}<span>весь реестр, не зависит от периода</span>`;
   document.getElementById("pa-state").innerHTML=tile("Отработано",pc(wP,P.pos),`договор в ЭДО: ${fmt(wP)} из ${fmt(P.pos)} поз. · ${M(wM)}`,"good")
@@ -1517,7 +1517,8 @@ function renderParts(f,t,lab){
     EVL.filter(e=>e[3]===b).forEach(e=>{const ty=e[1];
       if(ty==="edo"){const x=o.proc[e[2]]||(o.proc[e[2]]={a:0,m:0}); if(e[4]>x.a){x.a=e[4];x.m=e[5]}}
       else if(ty==="new"||ty==="newreq"){o.nw[e[2]]=1}
-      else if(ty==="done"||ty==="rej"){const x=o[ty]; x.a+=e[4]; x.r.add(e[2]); x.m+=e[5]}});
+      else if(ty==="rej"){const x=o[ty]; x.a+=e[4]; x.r.add(e[2]); x.m+=e[5]}});
+    (P.dl||[]).filter(e=>e[0]>=f&&e[0]<=t&&e[1]===b).forEach(e=>{o.done.a+=e[3]; o.done.r.add(e[2]); o.done.m+=e[4]});
     o.pa=Object.values(o.proc).reduce((a,x)=>a+x.a,0); o.pm=Object.values(o.proc).reduce((a,x)=>a+x.m,0); return o};
   const BL=(P.bs||[]).filter(b=>b.b!=="не указан"&&(b.s.reduce((a,x)=>a+x,0)>5)), BU=BL.filter(b=>!b.left), AG=BU.map(b=>[b,agg(b.b)]);
   const lateN=(mode==="day"&&t<P.asof&&!(P.ev||[]).some(e=>e[0]>t&&e[1]==="edo"))?`<div class="hr"><span class="t" style="white-space:normal;color:var(--crit)">В реестре от ${dd(P.asof)} после ${dd(t).slice(0,5)} нет ни одного нового договора в ЭДО — ни у одного закупщика.</span></div>`:"";
@@ -1527,11 +1528,11 @@ function renderParts(f,t,lab){
   const trs=AG.map(([b,o])=>{const nw=Object.keys(o.nw).length, prq=Object.keys(o.proc).length; tot.rq+=prq;tot.pa+=o.pa;tot.pm+=o.pm;tot.nw+=nw;tot.da+=o.done.a;tot.dr+=o.done.r.size;tot.dm+=o.done.m;
     return `<tr><td><b>${esc(b.b)}</b><br><small>последний договор в ЭДО: ${b.last?dd(b.last).slice(0,5)+(b.last<P.asof?" · "+Math.round((utc(P.asof)-utc(b.last))/86400000)+" дн. назад":""):"—"}</small></td>`
       +cell(fmt(prq),`${fmt(o.pa)} поз. · ${M(o.pm)}`)+cell(fmt(nw))
-      +(snapOk?cell(fmt(o.done.a)+star,`${fmt(o.done.r.size)} ${raz(o.done.r.size,"заявка","заявки","заявок")} · ${M(o.done.m)}`):`<td class="num"><small>нет данных</small></td>`)
+      +cell(fmt(o.done.a),`${fmt(o.done.r.size)} ${raz(o.done.r.size,"заявка","заявки","заявок")} · ${M(o.done.m)}`)
       +(snapOk?cell(fmt(o.rej.a)+star,""):`<td class="num"><small>нет данных</small></td>`)+`</tr>`}).join("");
-  document.getElementById("pa-buy").innerHTML=`<h3>Закупщики за период<small>${lab}</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Отработано заявок<br><small>договор заведён в ЭДО</small></th><th>Получено новых заявок</th><th>Выполнено, поз.<br><small>поступили</small></th><th>Отклонено, поз.</th></tr></thead><tbody>${trs}`
-    +`<tr class="tt"><td><b>Всего</b></td>${cell(fmt(tot.rq),`${fmt(tot.pa)} поз. · ${M(tot.pm)}`)}${cell(fmt(tot.nw))}${snapOk?cell(fmt(tot.da)+star,`${fmt(tot.dr)} ${raz(tot.dr,"заявка","заявки","заявок")} · ${M(tot.dm)}`):'<td class="num"><small>нет данных</small></td>'}${snapOk?cell(fmt(AG.reduce((a,x)=>a+x[1].rej.a,0))+star,""):'<td class="num"><small>нет данных</small></td>'}</tr></tbody></table></div></div>`
-    +lateN+`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">«Отработано» — заведён договор в ЭДО (по дате в реестре). Согласование в ЭДО и СД в счёт отработки не идёт, оно видно в списке «что сделано». «Выполнено» и «отклонено» в реестре без даты, поэтому считаются по сравнению ежедневных выгрузок: ${snap0?"сравнение есть с "+dd(snap0).slice(0,5)+(star?" (до этой даты — «нет данных», в периоде считается только с неё)":""):"первая выгрузка — "+dd(P.asof)+", цифры по выполненным появятся со следующего рабочего дня"}.</span></div>`
+  document.getElementById("pa-buy").innerHTML=`<h3>Закупщики за период<small>${lab}</small></h3><div class="sf"><div class="tw"><table class="pbt"><thead><tr><th>Закупщик</th><th>Отработано заявок<br><small>договор заведён в ЭДО</small></th><th>Получено новых заявок</th><th>Выполнено, поз.<br><small>пришли на склад</small></th><th>Отклонено, поз.</th></tr></thead><tbody>${trs}`
+    +`<tr class="tt"><td><b>Всего</b></td>${cell(fmt(tot.rq),`${fmt(tot.pa)} поз. · ${M(tot.pm)}`)}${cell(fmt(tot.nw))}${cell(fmt(tot.da),`${fmt(tot.dr)} ${raz(tot.dr,"заявка","заявки","заявок")} · ${M(tot.dm)}`)}${snapOk?cell(fmt(AG.reduce((a,x)=>a+x[1].rej.a,0))+star,""):'<td class="num"><small>нет данных</small></td>'}</tr></tbody></table></div></div>`
+    +lateN+`<div class="hr"><span class="t" style="white-space:normal;color:var(--ink-3)">«Отработано» — заведён договор в ЭДО (по дате в реестре). Согласование в ЭДО и СД в счёт отработки не идёт, оно видно в списке «что сделано». «Выполнено» — по дате прихода на склад (колонка Z реестра). «Отклонено» даты в реестре не имеет, поэтому считается по сравнению ежедневных выгрузок: ${snap0?"сравнение есть с "+dd(snap0).slice(0,5)+(star?" (до этой даты — «нет данных», в периоде считается только с неё)":""):"первая выгрузка — "+dd(P.asof)+", цифры появятся со следующего рабочего дня"}.</span></div>`
     +AG.map(([b,o])=>{const L=EVL.filter(e=>e[3]===b.b); if(!L.length) return `<div class="hr"><span class="t" style="color:var(--ink-3)">${esc(b.b)} — отметок за период нет</span></div>`;
       const k="b:"+b.b; return `<details class="pq" data-k="${esc(k)}"${window.PAOPEN[k]?" open":""}><summary class="hr"><span class="t"><b>${esc(b.b)}</b> · что сделано<br><span style="color:var(--ink-2)">${fmt(L.length)} ${raz(L.length,"запись","записи","записей")} за период</span></span></summary><div style="margin:2px 0 8px 14px;padding:6px 10px;border-left:2px solid var(--line);font-size:12.5px;color:var(--ink-2)">`
       +L.sort((x,y)=>y[0].localeCompare(x[0])||x[1].localeCompare(y[1])).slice(0,60).map(e=>`<div style="padding:3px 0">${dd(e[0]).slice(0,5)} · ${TL[e[1]]||e[1]} · № ${esc(e[2])} ${esc(tmap[e[2]]||"")} · ${fmt(e[4])} поз. · ${M(e[5])}</div>`).join("")+(L.length>60?`<div>показаны 60 из ${L.length}</div>`:"")+`</div></details>`}).join("");
