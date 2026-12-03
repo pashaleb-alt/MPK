@@ -484,7 +484,8 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
 
   <section class="panel" id="p-parts" hidden="">
     <div class="ph"><h2>Запчасти: контроль отработки заявок РМЦ МПК</h2><span class="note" id="pa-note"></span></div>
-    <div class="tiles" id="pa-tiles"></div>
+    <div class="pgh" id="pa-ph"></div><div class="tiles" id="pa-tiles"></div>
+    <div class="pgh" id="pa-sh"></div><div class="tiles" id="pa-state"></div>
     <div class="hl" id="pa-buy" style="margin-top:14px"></div>
     <div class="hl" id="pa-load" style="margin-top:14px"></div>
     <div class="hl" id="pa-fun" style="margin-top:14px"></div>
@@ -498,7 +499,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/ceo-data.js?v=79622694dd"></script>
+<script src="/MPK/ceo-data.js?v=16dce9e546"></script>
 <script>
 /* данные в ceo-data.js */
 const PAGE="ceo";
@@ -1481,11 +1482,26 @@ function renderParts(f,t,lab){
   const sp=[0,0,0,0,0,0], sm=[0,0,0,0,0,0]; R.forEach(q=>q.s.forEach((v,i)=>{sp[i]+=v;sm[i]+=q.m[i]}));
   const late=R.filter(q=>q.late), lateP=late.reduce((a,q)=>a+q.late,0);
   const wP=R.reduce((a,q)=>a+q.wp,0), wM=R.reduce((a,q)=>a+q.wm,0), uP=R.reduce((a,q)=>a+q.uwn,0), uM=R.reduce((a,q)=>a+q.uwm,0), uOld=(P.bs||[]).reduce((a,b)=>a+b.w[4],0);
-  T.innerHTML=tile("Отработано",pc(wP,P.pos),`договор заведён в ЭДО: ${fmt(wP)} из ${fmt(P.pos)} поз. · ${M(wM)}`,"good")
-    +tile("Не отработано",fmt(uP)+" поз.",`договор в ЭДО не заведён · ${M(uM)} по плану`+(uOld?` · дольше 3 недель: ${fmt(uOld)}`:""),uOld?"crit":"warn")
+  // плитки за выбранный период (Павел, 03.12.2026: «учитывать все по выбранному отчётному периоду»): события по датам реестра;
+  // «выполнено» (= на складе) — до первой выгрузки по плановой дате поставки, дальше по сравнению выгрузок; «отклонено» — только по сравнению выгрузок
+  const EP=(P.ev||[]).filter(e=>e[0]>=f&&e[0]<=t), sn0=(P.snap_days||[])[0]||null;
+  const sumE=ty=>{const o={a:0,m:0,r:new Set()}; EP.filter(e=>ty.includes(e[1])).forEach(e=>{o.a+=e[4];o.m+=e[5];o.r.add(e[2])}); return o};
+  const eNew=sumE(["new","newreq"]), eNewP=sumE(["new"]), eEdo=sumE(["edo"]), eSd=sumE(["sd"]), eRej=sumE(["rej"]), eDn=sumE(["done"]);
+  const dlP=(P.dl||[]).filter(e=>e[0]>=f&&e[0]<=t).reduce((o,e)=>{o.a+=e[3];o.m+=e[4];o.r.add(e[2]);return o},{a:0,m:0,r:new Set()});
+  const dnA=dlP.a+eDn.a, dnM=dlP.m+eDn.m, hasEx=sn0&&t>sn0, hasPr=!sn0||f<=sn0;
+  const rq=o=>`${fmt(o.r.size)} ${raz(o.r.size,"заявка","заявки","заявок")}`;
+  document.getElementById("pa-ph").innerHTML=`За период: ${lab}<span>события по датам реестра</span>`;
+  T.innerHTML=tile("Заявок получено",fmt(eNew.r.size),`${fmt(eNewP.a)} поз.`+(sn0&&f<sn0?" · пакетная дата 23.09 не считается":""))
+    +tile("Отработано",fmt(eEdo.a)+" поз.",`договор заведён в ЭДО · ${rq(eEdo)} · ${M(eEdo.m)}`,"good")
+    +tile("Согласовано СД",fmt(eSd.a)+" поз.",`${rq(eSd)} · ${M(eSd.m)}`)
+    +tile("Выполнено (на складе)",fmt(dnA)+" поз.",`${M(dnM)}`+(hasPr?" · до "+(sn0?dd(sn0).slice(0,5):"первой выгрузки")+" по плановой дате поставки":"")+(hasEx?" · после — по отметке «выполнено»":""),"good")
+    +(sn0&&t>sn0?tile("Отклонено",fmt(eRej.a)+" поз.",M(eRej.m)+" · с "+dd(sn0).slice(0,5),eRej.a?"warn":""):tile("Отклонено","нет данных","даты отклонения в реестре нет, считаем со сравнения выгрузок (с "+(sn0?dd(sn0).slice(0,5):dd(P.asof).slice(0,5))+"); сейчас в статусе "+fmt(sp[4])+" поз."));
+  document.getElementById("pa-sh").innerHTML=`Состояние на ${dd(P.asof)}<span>весь реестр, не зависит от периода</span>`;
+  document.getElementById("pa-state").innerHTML=tile("Отработано",pc(wP,P.pos),`договор в ЭДО: ${fmt(wP)} из ${fmt(P.pos)} поз. · ${M(wM)}`,"good")
+    +tile("Не отработано",fmt(uP)+" поз.",`договора в ЭДО нет · ${M(uM)} по плану`+(uOld?` · дольше 3 недель: ${fmt(uOld)}`:""),uOld?"crit":"warn")
+    +tile("Выполнено, на складе",pc(sp[0],P.pos),`${fmt(sp[0])} поз. · ${M(sm[0])}`,"good")
     +tile("Согласовано, ждёт поставки",fmt(sp[1])+" поз.",M(sm[1])+(lateP?` · срок прошёл у ${fmt(lateP)}`:""),lateP?"warn":"")
-    +tile("Выполнено",pc(sp[0],P.pos),`поступило ${fmt(sp[0])} поз. · ${M(sm[0])}`,"good")
-    +tile("Отклонено",fmt(sp[4])+" поз.",M(sm[4])+" · нужно решение",sp[4]?"warn":"")
+    +tile("Отклонено, ждёт решения",fmt(sp[4])+" поз.",M(sm[4]),sp[4]?"warn":"")
     +tile("Срок поставки прошёл",fmt(late.length)+" "+raz(late.length,"заявка","заявки","заявок"),`${fmt(lateP)} поз. согласовано, а выполнено не отмечено`,late.length?"crit":"good");
   // воронка по деньгам
   const FN=[[3,"Переговоры (договор не заведён)",""],[2,"Договор на согласовании","w"],[1,"Согласован СД, ждёт поставки","o"],[0,"Выполнено","g"],[4,"Отклонено","c"]], mx=Math.max(1,...FN.map(f=>sm[f[0]]));
