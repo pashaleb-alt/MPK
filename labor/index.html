@@ -8,10 +8,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="&#8203;">
 <meta property="og:title" content="Сводка МПК за 14.12.2026">
-<meta property="og:image" content="https://pashaleb-alt.github.io/MPK/preview.png?v=20261215001224">
+<meta property="og:image" content="https://pashaleb-alt.github.io/MPK/preview.png?v=20261215002722">
 <meta property="og:image:width" content="1230"><meta property="og:image:height" content="1245">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://pashaleb-alt.github.io/MPK/preview.png?v=20261215001224">
+<meta name="twitter:image" content="https://pashaleb-alt.github.io/MPK/preview.png?v=20261215002722">
 <title>Показатели МПК 2026</title>
 <style>:root{color-scheme:light dark}html,body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if(/tgWebApp/.test(location.hash)){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=function(){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}};document.head.appendChild(s)}</script>
@@ -693,7 +693,7 @@ function renderStaff(){
       return `<div class="su${pos.length?" tap":""}"><div class="su-t"><span class="su-n">${u.name}${pos.length?' <i class="su-arr">▸</i>':""}</span><span class="su-v" style="color:${col}">${fx(u.fill,0)} %</span></div><div class="su-b"><i style="width:${Math.min(100,u.fill)}%;background:${col}"></i></div><div class="su-s">${u.ext?"вне штата МПК · ":""}факт ${fx(u.fact,0)} из ${fx(u.plan,0)} · ${over?`<b style="color:var(--crit)">переизбыток ${fx(-u.vac,0)}</b>`:`вакансий ${fx(u.vac,0)}`}${pos.length?` · <span style="color:var(--accent)">по должностям</span>`:""}</div>${det}</div>`}).join("");
   document.querySelectorAll("#sf-units .su.tap").forEach(el=>el.onclick=()=>{const d=el.querySelector(".su-pos"); d.hidden=!d.hidden; el.classList.toggle("open",!d.hidden)});
   // принятые, уволенные и укомплектованность по подразделениям по умолчанию свёрнуты, раскрываются по нажатию на заголовок (Павел, 02.11.2026)
-  window.SFOPEN=window.SFOPEN||{};
+  window.SFOPEN=window.SFOPEN||{"sf-units":true};   // укомплектованность по подразделениям открыта по умолчанию (Павел, 15.12.2026)
   ["sf-hires","sf-fires","sf-units"].forEach(id=>{ const el=document.getElementById(id), h=el&&el.querySelector("h3.sf-h"); if(!h) return;
     const fb=document.createElement("div"); fb.className="fb"; while(h.nextSibling) fb.appendChild(h.nextSibling); el.appendChild(fb);
     const open=!!window.SFOPEN[id]; fb.hidden=!open; h.classList.add("fold"); h.setAttribute("role","button"); h.tabIndex=0;
