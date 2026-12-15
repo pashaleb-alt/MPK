@@ -499,7 +499,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"><div class="tiles"><div class="tile big st-good click"><div class="l">Дней без травм</div><div class="v" style="">9</div><div class="s">последняя травма 05.12.2026</div></div><div class="tile st-good click"><div class="l">Всего травм</div><div class="v" style="">0</div><div class="s">пред. период: 0</div></div><div class="tile st-good click"><div class="l">из них порезы</div><div class="v" style="">0</div><div class="s">пред. период: 0</div></div><div class="tile st-good click"><div class="l">из них ушибы</div><div class="v" style="">0</div><div class="s">пред. период: 0</div></div><div class="tile st-good click"><div class="l">из них переломы</div><div class="v" style="">0</div><div class="s">пред. период: 0</div></div></div><div class="hl" id="ot-list" hidden=""></div><div class="hl" style="margin-top:12px"><h3>По категориям работников</h3><div class="empty">травм нет</div></div></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=400b15a3be"></script>
+<script src="/MPK/director-data.js?v=9dfcf4dba3"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="safety";
@@ -706,7 +706,7 @@ function renderPod(f,t,lab){
     cutEl.appendChild(row)});
   const dl=Object.entries(defs).sort((a,b)=>b[1]-a[1]);const dmx=dl[0]&&dl[0][1]?dl[0][1]:1;
   defEl.innerHTML="<h3>По видам дефектов (все отрубы)</h3>"+dl.map(([k,v])=>`<div class="hr"><span class="t">${k}</span><span class="n"><b>${fmt(v)}</b> · ${fmt(v/A.n*100,2)} % отрубов</span><div class="hb"><i class="o" style="width:${v/dmx*100}%"></i></div></div>`).join("");
-  foldList(defEl,"pddef");   // отрубы показаны сразу, дефекты (по нажатию на отруб и общий список) скрыты (Павел, 03.11.2026)
+  // список «По видам дефектов» всегда открыт (Павел, 15.12.2026); по нажатию на отруб дефекты по-прежнему раскрываются
 }
 // ---------- соблюдение технологии ЦУиППЖ (книга «Результаты производственного контроля ЦУ») ----------
 const stTh=v=>v==null?"none":v>=98?"good":v>=95?"warn":"crit";

@@ -499,7 +499,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/ceo-data.js?v=8d60137cae"></script>
+<script src="/MPK/ceo-data.js?v=da61fb3145"></script>
 <script>
 /* данные в ceo-data.js */
 const PAGE="ceo";
@@ -706,7 +706,7 @@ function renderPod(f,t,lab){
     cutEl.appendChild(row)});
   const dl=Object.entries(defs).sort((a,b)=>b[1]-a[1]);const dmx=dl[0]&&dl[0][1]?dl[0][1]:1;
   defEl.innerHTML="<h3>По видам дефектов (все отрубы)</h3>"+dl.map(([k,v])=>`<div class="hr"><span class="t">${k}</span><span class="n"><b>${fmt(v)}</b> · ${fmt(v/A.n*100,2)} % отрубов</span><div class="hb"><i class="o" style="width:${v/dmx*100}%"></i></div></div>`).join("");
-  foldList(defEl,"pddef");   // отрубы показаны сразу, дефекты (по нажатию на отруб и общий список) скрыты (Павел, 03.11.2026)
+  // список «По видам дефектов» всегда открыт (Павел, 15.12.2026); по нажатию на отруб дефекты по-прежнему раскрываются
 }
 // ---------- соблюдение технологии ЦУиППЖ (книга «Результаты производственного контроля ЦУ») ----------
 const stTh=v=>v==null?"none":v>=98?"good":v>=95?"warn":"crit";
