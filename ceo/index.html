@@ -403,6 +403,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <h3 class="ch-t" style="margin-top:6px;font-size:17px">Вода</h3>
     <h3 class="ch-t" id="en-wct" style="margin-top:6px"></h3>
     <div class="tiles" id="en-wt"></div>
+    <div class="hl" id="en-wb" style="margin:14px 0"></div>
     <div class="chart auto" id="en-wch"></div><div class="xl auto" id="en-wxl"></div>
     <div class="legend" id="en-wlg"></div>
     <div class="hl" id="en-wc" style="margin:14px 0"></div>
@@ -499,7 +500,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/ceo-data.js?v=4dc9760c86"></script>
+<script src="/MPK/ceo-data.js?v=c9c146e022"></script>
 <script>
 /* данные в ceo-data.js */
 const PAGE="ceo";
@@ -1024,13 +1025,38 @@ const NORM_RCHV=1680;   // норма остатка воды в РЧВ (рез�
 const NORM_W=0.4;   // норма расхода воды, м³ на голову убоя (Павел, 16.11.2026)
 const WC=[["wash","Автомойка (8 корпус)","#2a9d8f"],["b2","Котельная (2 корпус)","#e9a23b"],["fov","ВЗУ регенерация ФОВ (14 корпус)","#8e6bbf"],["ctf","ЦТФ (2 корпус)","#d9626b"],["am","Аммиачная компрессорная (3 корпус)","#5aa469"],["kpp","КПП (8 корпус)","#4f86c6"],["oth","Инженерный корпус (9 корпус)","#9aa3b2"]];
 const WPROD=["prod","Производственные расходы (1 корпус)","var(--accent)"];
-function wSplit(r){ const c=r.wc||{}, v=k=>c[k]>0?c[k]:0, o={wash:v("wash"),b2:v("b2"),fov:v("fov"),ctf:v("ctf"),am:v("am"),oth:v("k9"),kpp:v("kpp")}, named=Object.values(o).reduce((a,b)=>a+b,0); if(named>r.st){const k=r.st/named; for(const x in o) o[x]*=k; o.prod=0} else o.prod=r.st-named; return o}
+// (23.12.2026, Павел: «общий сток по всем затратам вместе с промывкой, правильный баланс прихода и расхода площадки»)
+// расход площадки = подано на производство (В1 №1 + №2) + промывка фильтров (отдельная канализация); где В1 в отчёте не записан — вместо него стоки AQUA
+const wB1=r=>(r.wc&&r.wc.v1>0)?r.wc.v1:null, wFov=r=>(r.wc&&r.wc.fov>0)?r.wc.fov:0, wOut=r=>(wB1(r)??(r.st>0?r.st:0))+wFov(r);
+function wSplit(r){ const c=r.wc||{}, v=k=>c[k]>0?c[k]:0, o={wash:v("wash"),b2:v("b2"),ctf:v("ctf"),am:v("am"),oth:v("k9"),kpp:v("kpp")}, named=Object.values(o).reduce((a,b)=>a+b,0), base=wB1(r)??(r.st>0?r.st:0); if(named>base){const k=base/named; for(const x in o) o[x]*=k; o.prod=0} else o.prod=base-named; o.fov=wFov(r); return o}
+// баланс за период: приход (скважины) − расход (В1 + промывка) против фактического изменения запаса РЧВ (показание следующего утра − этого)
+function wBal(f,t){
+  const E=DATA.energy||[], lv=new Map(E.map(r=>[r.d,r.rchv])), nx=d=>{const x=new Date(d+"T00:00:00Z"); x.setUTCDate(x.getUTCDate()+1); return x.toISOString().slice(0,10)};
+  const all=E.filter(r=>inR(r.d,f,t)&&r.wl>0), rs=all.filter(r=>wB1(r)!=null); if(!rs.length) return {n:0,all:all.length};
+  const rp=rs.filter(r=>r.rchv!=null&&lv.get(nx(r.d))!=null), use=rp.length?rp:rs, s=fn=>use.reduce((a,r)=>a+fn(r),0);
+  const inW=s(r=>r.wl), b1=s(wB1), fov=s(wFov), gen=use.every(r=>r.wl_gen>0)?s(r=>r.wl_gen):null, fact=rp.length?s(r=>lv.get(nx(r.d))-r.rchv):null;
+  return {n:use.length,all:all.length,inW,b1,fov,gen,out:b1+fov,calc:inW-b1-fov,fact};
+}
+function renderWBal(f,t){
+  const el=document.getElementById("en-wb"), B=wBal(f,t), head='<h3>Баланс воды площадки<small>приход − расход, м³</small></h3>';
+  if(!B.n){el.innerHTML=head+`<div class="empty">${B.all?"Счётчики В1 за этот период в отчёте не записаны — баланс посчитать нельзя.":"—"}</div>`;return}
+  const sg=v=>(Math.round(v)>0?"+":Math.round(v)<0?"−":"")+fmt(Math.abs(v)), row=(n,v,sub,top)=>`<div class="hr"${top?' style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"':""}><span class="t">${n}</span><span class="n"><b>${v}</b>${sub?` · <span style="color:var(--ink-3)">${sub}</span>`:""}</span></div>`;
+  el.innerHTML=head
+    +row("Приход: добыто из скважин",sg(B.inW),B.gen!=null?`по общему счётчику ${fmt(B.gen)}`:"")
+    +row("Расход: на производство (В1)",sg(-B.b1),"")
+    +row("Расход: промывка фильтров",sg(-B.fov),"")
+    +row("<b>Расход всего</b>",sg(-B.out),"",true)
+    +row("Приход − расход (так должен измениться запас в РЧВ)",sg(B.calc),"",true)
+    +(B.fact!=null?row("Фактически запас в РЧВ изменился",sg(B.fact),"")+row("<b>Расхождение</b>",sg(B.fact-B.calc),`${fmt(Math.abs(B.fact-B.calc)/B.out*100,1)} % расхода`):"")
+    +`<div style="font-size:11px;color:var(--ink-3);margin-top:4px">${B.fact==null?"Остаток РЧВ за этот период в отчёте не записан. ":"Расхождение с плюсом — в РЧВ воды осталось больше, чем по счётчикам. "}${B.n<B.all?`Баланс посчитан за ${B.n} дн. из ${B.all}: за остальные нет счётчика В1 или остатка РЧВ.`:""}</div>`;
+}
 function wAgg(f,t){
   const rs=(DATA.energy||[]).filter(r=>inR(r.d,f,t)&&r.st>0); if(!rs.length) return null;
+  const out=rs.reduce((a,r)=>a+wOut(r),0), b1=rs.reduce((a,r)=>a+(wB1(r)||0),0), fovS=rs.reduce((a,r)=>a+wFov(r),0), noB1=rs.filter(r=>wB1(r)==null).length;
   const sp=rs.filter(r=>r.std!=null&&r.stn!=null), sum=(a,k)=>a.reduce((x,r)=>x+(r[k]||0),0), kd=rs.filter(r=>r.kill>0);
   const cons={prod:0,wash:0,b2:0,fov:0,ctf:0,am:0,kpp:0,oth:0}; let pd=0,pn=0; rs.forEach(r=>{const o=wSplit(r); for(const k in cons) cons[k]+=o[k]; if(r.std!=null&&r.stn!=null&&r.std+r.stn>0){pd+=o.prod*r.std/(r.std+r.stn); pn+=o.prod*r.stn/(r.std+r.stn)}});
   const pz=pd+pn, prodD=pz>0?cons.prod*pd/pz:null, prodN=pz>0?cons.prod*pn/pz:null;   // производственные расходы: день (до 20:00) и ночь (после 20:00) — по доле дневных и ночных стоков
-  return {days:rs.length,st:sum(rs,"st"),std:sum(sp,"std"),stn:sum(sp,"stn"),spDays:sp.length,head:kd.length?sum(kd,"st")/sum(kd,"kill"):null,headD:kd.filter(r=>r.std!=null).length?sum(kd.filter(r=>r.std!=null),"std")/sum(kd.filter(r=>r.std!=null),"kill"):null,headN:kd.filter(r=>r.stn!=null).length?sum(kd.filter(r=>r.stn!=null),"stn")/sum(kd.filter(r=>r.stn!=null),"kill"):null,kdDays:kd.length,killT:sum(kd,"kill"),wl:rs.some(r=>r.wl>0)?sum(rs,"wl"):null,wellsDays:rs.filter(r=>r.wells&&Object.values(r.wells).some(x=>x>0)).length,wells:(()=>{const w={};let any=false;for(let k=1;k<=8;k++){const v=rs.reduce((a,r)=>a+(((r.wells||{})[k])||0),0); w[k]=v; if(v>0) any=true} return any?w:null})(),prodD,prodN,cons,norm:kd.length?NORM_W*sum(kd,"kill"):null};
+  return {days:rs.length,out,b1,fov:fovS,noB1,st:sum(rs,"st"),std:sum(sp,"std"),stn:sum(sp,"stn"),spDays:sp.length,head:kd.length?sum(kd,"st")/sum(kd,"kill"):null,headD:kd.filter(r=>r.std!=null).length?sum(kd.filter(r=>r.std!=null),"std")/sum(kd.filter(r=>r.std!=null),"kill"):null,headN:kd.filter(r=>r.stn!=null).length?sum(kd.filter(r=>r.stn!=null),"stn")/sum(kd.filter(r=>r.stn!=null),"kill"):null,kdDays:kd.length,killT:sum(kd,"kill"),wl:rs.some(r=>r.wl>0)?sum(rs,"wl"):null,wellsDays:rs.filter(r=>r.wells&&Object.values(r.wells).some(x=>x>0)).length,wells:(()=>{const w={};let any=false;for(let k=1;k<=8;k++){const v=rs.reduce((a,r)=>a+(((r.wells||{})[k])||0),0); w[k]=v; if(v>0) any=true} return any?w:null})(),prodD,prodN,cons,norm:kd.length?NORM_W*sum(kd,"kill"):null};
 }
 // остаток воды РЧВ (17.11.2026, Павел): значение из столбца «Остаток воды РЧВ» таблицы воды; за период — последнее внесённое; нет данных — прочерк
 const rchvTile=(E,f,t)=>{const rr=E.filter(r=>inR(r.d,f,t)&&r.rchv!=null).slice(-1)[0]; return rr?tile("Остаток воды РЧВ",fmt(rr.rchv)+" м³",(rr.d===f&&f===t?"":`на ${dd(rr.d).slice(0,5)} · `)+`максимальный объём ${fmt(NORM_RCHV)} м³`):tile("Остаток воды РЧВ","—",`максимальный объём ${fmt(NORM_RCHV)} м³ · данные ожидаются`)};
@@ -1041,18 +1067,19 @@ function renderWater(f,t,lab){
   (window.ENHEAD=window.ENHEAD||{}).water=W&&W.head!=null?W.head:null;
   const WT=document.getElementById("en-wt"), WC_=document.getElementById("en-wc");
   const ALL=[...WC,WPROD];
-  const all=ax.items.map(it=>wAgg(it.f,it.t)).filter(Boolean), mx=Math.max(1,...all.map(a=>a.st));
-  lineChart(document.getElementById("en-wch"),document.getElementById("en-wxl"),ax,it=>{const a=wAgg(it.f,it.t);return a?a.st:null},()=>"none",{dec:0});
-  document.getElementById("en-wlg").innerHTML="";
+  const all=ax.items.map(it=>wAgg(it.f,it.t)).filter(Boolean), mx=Math.max(1,...all.map(a=>a.out));
+  lineChart(document.getElementById("en-wch"),document.getElementById("en-wxl"),ax,it=>{const a=wAgg(it.f,it.t);return a?a.out:null},()=>"none",{dec:0,ref:it=>{const a=wAgg(it.f,it.t);return a?a.wl:null},refColor:"var(--ink-2)",refDash:"6 5",refTitle:"добыто из скважин"});
+  document.getElementById("en-wlg").innerHTML="<span>Линия — расход с промывкой, м³; пунктир — добыто из скважин.</span>";
+  renderWBal(f,t);
   // график остатка воды РЧВ по дням (Павел, 23.11.2026), м³; за период (месяц) — последнее внесённое значение месяца
   document.getElementById("en-rct").textContent="Остаток воды РЧВ, м³"+(ax.kind==="day"?" · по дням":" · по месяцам");
   lineChart(document.getElementById("en-rch"),document.getElementById("en-rxl"),ax,it=>{const rr=E.filter(r=>inR(r.d,it.f,it.t)&&r.rchv!=null).slice(-1)[0]; return rr?rr.rchv:null},()=>"none",{dec:0,ref:()=>MIN_RCHV,refColor:"var(--crit)",refDash:"10 4 2 4",refTitle:`минимальный объём ${fmt(MIN_RCHV)} м³`});
   document.getElementById("en-rnt").innerHTML=ax.kind==="day"?`<span>Примечание: штрихпунктир — минимальный объём воды в РЧВ ${fmt(MIN_RCHV)} м³.</span>`:"";
-  if(!W){WT.innerHTML=tile("Общий расход (сток)","—","")+tile("Расход воды на голову","—",`норма ${fmt(NORM_W,2)} м³<br>${killTx(0)}`,"none")+tile("Добыто из скважин","—","")+rchvTile(E,f,t);WC_.innerHTML='<h3>Расход воды по потребителям<small>за период, м³ · доля</small></h3><div class="empty">—</div>';return}
+  if(!W){WT.innerHTML=tile("Общий расход с промывкой","—","")+tile("Расход воды на голову","—",`норма ${fmt(NORM_W,2)} м³<br>${killTx(0)}`,"none")+tile("Добыто из скважин","—","")+rchvTile(E,f,t);WC_.innerHTML='<h3>Расход воды по потребителям<small>за период, м³ · доля</small></h3><div class="empty">—</div>';return}
   const pr=prevRange(f,t), P=pr&&wAgg(pr[0],pr[1]), sb=(k,u)=>P&&P[k]!=null?`${pr[2]}: ${fmt(P[k],k==="st"?0:2)} ${u}`:"";
   const sp=W.spDays>0;
-  WT.innerHTML=tile("Общий расход (сток)",fmt(W.st)+" м³",W.days>1?`в среднем ${fmt(W.st/W.days)} м³ в сутки`:"")
-    +tile("Расход воды на голову",W.head!=null?fmt(W.head,2)+" м³":"—",`норма ${fmt(NORM_W,2)} м³<br>${killTx(W.killT)}`,W.head==null?"none":(Math.round(W.head*100)/100<=NORM_W?"good":"crit"))   // зелёный — не выше нормы, красный — выше (по показанному числу)
+  WT.innerHTML=tile("Общий расход с промывкой",fmt(W.out)+" м³",(W.noB1===W.days?`стоки AQUA ${fmt(W.st)} + промывка ${fmt(W.fov)} (В1 не записан)`:`на производство ${fmt(W.out-W.fov)} · промывка ${fmt(W.fov)}`+(W.noB1?`<br>за ${W.noB1} дн. вместо В1 взяты стоки`:""))+(W.days>1?`<br>в среднем ${fmt(W.out/W.days)} м³ в сутки`:""))
+    +tile("Расход воды на голову",W.head!=null?fmt(W.head,2)+" м³":"—",`норма ${fmt(NORM_W,2)} м³ · по стокам AQUA<br>${killTx(W.killT)}`,W.head==null?"none":(Math.round(W.head*100)/100<=NORM_W?"good":"crit"))   // зелёный — не выше нормы, красный — выше (по показанному числу)
     +tile("Добыто из скважин",W.wl!=null?fmt(W.wl)+" м³":"—",W.wl!=null&&W.days>1?`в среднем ${fmt(W.wl/W.days)} м³ в сутки`:"")
     +rchvTile(E,f,t);   // (16.11.2026, Павел) плашка-заготовка: источник данных появится позже
   const lst=ALL.map(([k,n,c])=>({k,n,c,v:W.cons[k]})).sort((x,y)=>y.v-x.v), tot=lst.reduce((s,x)=>s+x.v,0)||1, mc=Math.max(1,lst[0].v);
@@ -1067,7 +1094,7 @@ function renderWater(f,t,lab){
       const o=!!window.WATOPEN, pr_=Math.round(x.v), pdr=Math.round(W.prodD), dn=W.prodD>=10?[["День (до 20:00)",pdr],["Ночь (после 20:00)",pr_-pdr]]:[["День (до 20:00)",W.prodD],["Ночь (после 20:00)",W.prodN]], dm_=Math.max(1,W.prodD,W.prodN), tt=(W.prodD+W.prodN)||1, dr=dn.map(v=>v[1]/tt*1000), df=dr.map(Math.floor); let dl=1000-df.reduce((a,b)=>a+b,0); dr.map((v,j)=>[v-df[j],j]).sort((a,b)=>b[0]-a[0]).slice(0,dl).forEach(([,j])=>df[j]++);
       return `<div class="hr wfr" role="button" tabindex="0" style="cursor:pointer;user-select:none"><span class="t">${x.n} <span class="car" style="color:var(--ink-3)">${o?"▴":"▾"}</span></span>${row}</div><div class="wfd"${o?"":" hidden"} style="margin:2px 0 10px 16px">`
         +dn.map(([n,v],j)=>`<div class="hr"><span class="t">${n}</span><span class="n"><b>${fmt(v,v>0&&v<10?1:0)}</b> · ${(df[j]/10).toFixed(1).replace(".",",")} %</span><div class="hb"><i class="o" style="width:${v/dm_*100}%"></i></div></div>`).join("")+`</div>`}).join("")
-    +`<div class="hr" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="t"><b>Итого</b></span><span class="n"><b>${fmt(W.st)}</b> · 100,0 %</span></div>`;
+    +`<div class="hr" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="t"><b>Итого</b></span><span class="n"><b>${fmt(W.out)}</b> · 100,0 %</span></div>`;
   WC_.querySelectorAll(".wfr").forEach(row=>{const tg=()=>{const box=row.nextElementSibling; window.WATOPEN=!window.WATOPEN; box.hidden=!window.WATOPEN; row.querySelector(".car").textContent=window.WATOPEN?"▴":"▾"}; row.onclick=tg; row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}});
 }
 // отчёт «Скважины: динамика добычи» (Павел, 23.11.2026: «видно, уменьшается дебит скважин или нет»): добыча по скважинам за сутки из таблицы воды,
