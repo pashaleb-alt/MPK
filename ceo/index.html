@@ -500,7 +500,7 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/ceo-data.js?v=c9c146e022"></script>
+<script src="/MPK/ceo-data.js?v=9d3eca5a9c"></script>
 <script>
 /* данные в ceo-data.js */
 const PAGE="ceo";
@@ -1040,7 +1040,7 @@ function wBal(f,t){
 function renderWBal(f,t){
   const el=document.getElementById("en-wb"), B=wBal(f,t), head='<h3>Баланс воды площадки<small>приход − расход, м³</small></h3>';
   if(!B.n){el.innerHTML=head+`<div class="empty">${B.all?"Счётчики В1 за этот период в отчёте не записаны — баланс посчитать нельзя.":"—"}</div>`;return}
-  const sg=v=>(Math.round(v)>0?"+":Math.round(v)<0?"−":"")+fmt(Math.abs(v)), row=(n,v,sub,top)=>`<div class="hr"${top?' style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"':""}><span class="t">${n}</span><span class="n"><b>${v}</b>${sub?` · <span style="color:var(--ink-3)">${sub}</span>`:""}</span></div>`;
+  const sg=v=>(Math.round(v)>0?"+":Math.round(v)<0?"−":"")+fmt(Math.abs(v)), row=(n,v,sub,top)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0${top?";border-top:1px solid var(--line);margin-top:4px;padding-top:8px":""}"><span>${n}${sub?`<small style="display:block;color:var(--ink-3)">${sub}</small>`:""}</span><b style="white-space:nowrap">${v}</b></div>`;
   el.innerHTML=head
     +row("Приход: добыто из скважин",sg(B.inW),B.gen!=null?`по общему счётчику ${fmt(B.gen)}`:"")
     +row("Расход: на производство (В1)",sg(-B.b1),"")
