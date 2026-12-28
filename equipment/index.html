@@ -252,6 +252,11 @@ html.solo .dashnav{display:none!important} html.solo .wrap{padding-top:20px!impo
 .pgh{font-size:13px;font-weight:700;margin:12px 0 2px} .pgh span{font-weight:500;color:var(--ink-3);margin-left:6px;font-size:12px}
 .pbt-wrap{}#p-parts .hl,#p-parts .sf,#p-parts .tw{min-width:0;max-width:100%} #p-parts .tw{overflow-x:auto;-webkit-overflow-scrolling:touch} .pbt{width:100%;border-collapse:collapse;font-size:13px} .pbt th{text-align:left;font-weight:600;color:var(--ink-2);padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:bottom;font-size:12px} .pbt th small,.pbt td small{font-weight:500;color:var(--ink-3);font-size:11.5px} .pbt td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top} .pbt td.num{font-variant-numeric:tabular-nums} .pbt tr.tt td{border-top:2px solid var(--line);border-bottom:0}
 [hidden]{display:none!important}   /* иначе .hl{display:grid} перебивает атрибут hidden — список травм не сворачивался (17.09.2026) */
+/* вкладка года (28.12.2026): на телефоне пять колонок, чтобы меню осталось в два ряда */
+@media (max-width:640px){
+ html .dashnav:has(a[data-p="now"],a[data-p^="y2"]){grid-template-columns:repeat(5,minmax(0,1fr))}
+ html .dashnav:has(a[data-p="now"],a[data-p^="y2"]) a{font-size:8.6px;letter-spacing:-.35px}
+}
 </style>
 <script>if(/tgWebApp/.test(location.hash)){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=function(){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}};document.head.appendChild(s)}</script>
 <link rel="manifest" href="/MPK/manifest.webmanifest"><link rel="apple-touch-icon" href="/MPK/apple-touch-icon.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="МПК"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
@@ -262,7 +267,7 @@ html.solo .dashnav{display:none!important} html.solo .wrap{padding-top:20px!impo
 const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light")}})();</script>
 <script>try{if(new URLSearchParams(location.search).get("solo")==="1"||"equipment"==="ceo") document.documentElement.classList.add("solo")}catch(e){}</script>
 <div class="wrap">
-  <nav class="dashnav" aria-label="Дашборды"><a href="/MPK/" data-p="prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l5 3V10l5 3V6h6v14z"></path><path d="M4 20h16"></path></svg><span>Производство</span></a><a href="/MPK/safety/" data-p="safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6z"></path><path d="M9 12l2.2 2.2L15.2 10"></path></svg><span>Безопасность</span></a><a href="/MPK/staff/" data-p="staff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.3"></circle><path d="M17 14.2c2.4 0 4 1.8 4 4.3"></path></svg><span>Персонал</span></a><a href="/MPK/quality/" data-p="quality"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.7 2.7L16 9.8"></path></svg><span>Качество</span></a><a href="/MPK/claims/" data-p="claims"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9.5L5 20v-4H4z"></path><path d="M12 8.5v3.2"></path><path d="M12 13.6v.1"></path></svg><span><span class="lf">Претензии и возвраты</span><span class="ls">Претензии и возвраты</span></span></a><a href="/MPK/equipment/" data-p="equipment" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Оборудование</span></a><a href="/MPK/parts/" data-p="parts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"></path><path d="M3 7l9 4 9-4M12 11v10"></path></svg><span>Запчасти</span></a><a href="/MPK/energy/" data-p="energy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"></path></svg><span>Энергоносители</span></a></nav>
+  <nav class="dashnav" aria-label="Дашборды"><a href="/MPK/" data-p="prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l5 3V10l5 3V6h6v14z"></path><path d="M4 20h16"></path></svg><span>Производство</span></a><a href="/MPK/safety/" data-p="safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6z"></path><path d="M9 12l2.2 2.2L15.2 10"></path></svg><span>Безопасность</span></a><a href="/MPK/staff/" data-p="staff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.3"></circle><path d="M17 14.2c2.4 0 4 1.8 4 4.3"></path></svg><span>Персонал</span></a><a href="/MPK/quality/" data-p="quality"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.7 2.7L16 9.8"></path></svg><span>Качество</span></a><a href="/MPK/claims/" data-p="claims"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9.5L5 20v-4H4z"></path><path d="M12 8.5v3.2"></path><path d="M12 13.6v.1"></path></svg><span><span class="lf">Претензии и возвраты</span><span class="ls">Претензии и возвраты</span></span></a><a href="/MPK/equipment/" data-p="equipment" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Оборудование</span></a><a href="/MPK/parts/" data-p="parts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"></path><path d="M3 7l9 4 9-4M12 11v10"></path></svg><span>Запчасти</span></a><a href="/MPK/energy/" data-p="energy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"></path></svg><span>Энергоносители</span></a><a href="/MPK/2026/" data-p="y2026"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M8 3v4M16 3v4"></path></svg><span>2026</span></a></nav>
 <script>(function(){try{var u=new URL(location.href);if(u.searchParams.has("v"))return;var lm=new Date(document.lastModified).getTime();fetch(u.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){var n=new Date(r.headers.get("last-modified")||0).getTime();if(n&&lm&&n-lm>1500){u.searchParams.set("v",Date.now());location.replace(u.toString())}}).catch(function(){})}catch(e){}})();</script>
 <script>(()=>{try{if(!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches&&!/tgWebApp/.test(location.hash)&&/iPhone|iPad/.test(navigator.userAgent))document.documentElement.classList.add("inbrowser")}catch(e){}})();</script>
   <div class="top">
@@ -500,10 +505,11 @@ const t=localStorage.getItem("mpkTheme")||"light"; if(t!=="auto") document.docum
     <div class="sf" id="ot"></div>
   </section>
 </div>
-<script src="/MPK/director-data.js?v=05a76b7781"></script>
+<script src="/MPK/director-data.js?v=843487f6a3"></script>
 <script>
 /* данные в director-data.js */
 const PAGE="equipment";
+const YR=DATA.year||2026, YS=String(YR), PREV=DATA.prev||{};   // год страницы; PREV — последние травма/претензия/возврат прошлого года
 // Отчёт №2 (Павел, 18.09.2026): вкладка «Качество» — полутуши, ЖКТ, обвалка для ЦРП, претензии, возвраты. Отчёт №3 (?full=1 или уже открывали в сессии) — все модули.
 const SECTIONS={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"],parts:["p-parts"]};
 const SECTIONS_FULL={quality:["p-pt","p-tech","p-gkt","p-crp","p-pod","p-cgp","p-crp2","p-temp","p-san"],safety:["p-bb","p-ot"],equipment:["p-brk","p-equip"],claims:["p-claims","p-voz"],energy:["p-energy"],ceo:["p-ceo"],parts:["p-parts"]};
@@ -535,18 +541,18 @@ const fmtD=d=>utc(d).toLocaleDateString("ru-RU",{day:"numeric",month:"long",time
 const WD=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
 
 // все даты, где есть хоть что-то дневное
-const _core=[...Object.keys(DATA.pt||{}),...(DATA.crp_days||[]).map(r=>r.d),...((DATA.mon&&DATA.mon.cgp)||[]).map(r=>r.d)].filter(d=>d.startsWith("2026")).sort();   // последний закрытый день убоя/обвалки
+const _core=[...Object.keys(DATA.pt||{}),...(DATA.crp_days||[]).map(r=>r.d),...((DATA.mon&&DATA.mon.cgp)||[]).map(r=>r.d)].filter(d=>d.startsWith(YS)).sort();   // последний закрытый день убоя/обвалки
 // день отчёта — последний закрытый день производства (сводка); чек-листы и осмотры за сегодня не должны открывать день
 // раньше времени (Павел, 23.09.2026: «почему отчёт опять за 23.09? должно быть за 22.09» — после перехода полутуш на дату вкладки)
 // День отчёта = последний закрытый день производства (Павел, 27.09.2026: «все остальные вкладки и модули
 // надо тоже показать на 26.09»). Чек-листы и осмотры за более поздний день не открывают его раньше времени,
 // а простой завода не отбрасывает вкладки назад — модули без данных сами показывают последние или «проверок не было».
 // (19.11.2026, Павел: «в энергоносителях даты идут не так, как в других отчётах — сделай одинаково»): календарь «Энергоносителей» — как в «Производстве»: только дни, по которым есть данные, открывается на последнем из них
-const _ENL=PAGE==="energy"?(DATA.energy||[]).filter(r=>r.st!=null||r.el>0||r.gas>0||r.co2>0).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="ceo"?(DATA.pd||[]).map(r=>r.d).filter(d=>d.startsWith("2026")).sort():(PAGE==="parts"?[...new Set([...((DATA.parts&&DATA.parts.ev)||[]).map(e=>e[0]),...((DATA.parts&&DATA.parts.dl)||[]).map(e=>e[0]).filter(d=>d<=DATA.parts.asof),...(DATA.parts?[DATA.parts.asof]:[])])].filter(d=>d.startsWith("2026")).sort():(PAGE==="equipment"?[...new Set([...(DATA.equip||[]).map(r=>r.d),...(DATA.brk||[]).map(r=>r.d)])].filter(d=>d.startsWith("2026")).sort():null)));   // «Оборудование» — дни, где есть данные по линии 5 или записи журнала простоев (02.12.2026)   // «Энергоносители» — дни с данными по энергоносителям, отчёт директору — дни производства
-const LAST=(_ENL&&_ENL.length)?_ENL[_ENL.length-1]:((DATA.last_day_q&&DATA.last_day_q>(DATA.last_day||""))?DATA.last_day_q:(DATA.last_day||_core[_core.length-1]||"2026-01-01")), FIRST="2026-01-01";
+const _ENL=PAGE==="energy"?(DATA.energy||[]).filter(r=>r.st!=null||r.el>0||r.gas>0||r.co2>0).map(r=>r.d).filter(d=>d.startsWith(YS)).sort():(PAGE==="ceo"?(DATA.pd||[]).map(r=>r.d).filter(d=>d.startsWith(YS)).sort():(PAGE==="parts"?[...new Set([...((DATA.parts&&DATA.parts.ev)||[]).map(e=>e[0]),...((DATA.parts&&DATA.parts.dl)||[]).map(e=>e[0]).filter(d=>d<=DATA.parts.asof),...(DATA.parts?[DATA.parts.asof]:[])])].filter(d=>d.startsWith(YS)).sort():(PAGE==="equipment"?[...new Set([...(DATA.equip||[]).map(r=>r.d),...(DATA.brk||[]).map(r=>r.d)])].filter(d=>d.startsWith(YS)).sort():null)));   // «Оборудование» — дни, где есть данные по линии 5 или записи журнала простоев (02.12.2026)   // «Энергоносители» — дни с данными по энергоносителям, отчёт директору — дни производства
+const LAST=(_ENL&&_ENL.length)?_ENL[_ENL.length-1]:((DATA.last_day_q&&DATA.last_day_q>(DATA.last_day||""))?DATA.last_day_q:(DATA.last_day||_core[_core.length-1]||YS+"-01-01")), FIRST=YS+"-01-01";
 // дни для выбора — только до последнего закрытого дня (сменные чек-листы за текущий день не открывают его раньше времени)
 const DAYSET=(_ENL&&_ENL.length)?new Set(_ENL):new Set([...Object.keys(DATA.pt),...Object.keys(DATA.qual),...DATA.bio.map(r=>r.d),...DATA.voz.map(r=>r.d),...DATA.mon.cgp.map(r=>r.d),...DATA.tech.map(r=>r.d),...DATA.vyh.map(r=>r.d),...DATA.germ.map(r=>r.d),...DATA.mon.crp2.map(r=>r.d),...DATA.crp_days.map(r=>r.d),...DATA.pod.map(r=>r.d),...DATA.claims_list.map(c=>c.d),...(DATA.ot.days||[]).map(x=>x.d),...(DATA.prod_days||[]),...(DATA.energy||[]).map(r=>r.d),...(DATA.equip||[]).map(r=>r.d)].filter(d=>d<=LAST));
-const ALLDAYS=[...DAYSET].filter(d=>d.startsWith("2026")).sort();
+const ALLDAYS=[...DAYSET].filter(d=>d.startsWith(YS)).sort();
 const monthsAvail=[...new Set(ALLDAYS.map(d=>+d.slice(5,7)))].sort((a,b)=>a-b);
 const WEEKS=(()=>{const w={};for(const d of ALLDAYS){if(d>LAST) continue;const n=isoWeek(d);if(!w[n])w[n]={n,from:monday(d),to:addDays(monday(d),6)}}return Object.values(w).sort((a,b)=>a.n-b.n)})();
 const lastOf=(y,m)=>iso(new Date(Date.UTC(y,m,0)));
@@ -559,15 +565,15 @@ if(q.get("m")==="year") mode="year"; else if(q.get("m")&&monthsAvail.includes(+q
 function range(){ // [from,to,label]
   if(mode==="day") return [day,day,`${fmtD(day)}, ${WD[utc(day).getUTCDay()]}`];
   if(mode==="week"){const w=WEEKS.find(x=>x.n===week)||WEEKS[WEEKS.length-1];return [w.from,w.to,`Неделя ${w.n} · ${fmtD(w.from)} — ${fmtD(w.to)}`]}
-  if(mode==="month"){const f=`2026-${String(moSel).padStart(2,"0")}-01`;return [f,lastOf(2026,moSel),`${M[moSel-1]} 2026`]}
-  if(mode==="year") return [FIRST,"2026-12-31","2026 год"];
+  if(mode==="month"){const f=`${YR}-${String(moSel).padStart(2,"0")}-01`;return [f,lastOf(YR,moSel),`${M[moSel-1]} ${YR}`]}
+  if(mode==="year") return [FIRST,YS+"-12-31",YS+" год"];
   return [pfrom,pto,`${fmtD(pfrom)} — ${fmtD(pto)}`];
 }
 const inR=(d,f,t)=>d>=f&&d<=t;
 // ось диаграммы: дни (если отрезок ≤ 45 дней; для одного дня — его месяц) или месяцы
 function axis(f,t,full){   // full=true — ось на весь месяц, даже за последним днём с данными (график простоев, 02.12.2026)
-  if(mode==="year"||(utc(t)-utc(f))/86400000>45) return {kind:"month",items:Array.from({length:12},(_,i)=>{const m=i+1;return {key:m,label:MS[i],f:`2026-${String(m).padStart(2,"0")}-01`,t:lastOf(2026,m)}})};
-  let a=f,b=t; if(mode==="day"){a=`${day.slice(0,7)}-01`;b=lastOf(2026,+day.slice(5,7))}
+  if(mode==="year"||(utc(t)-utc(f))/86400000>45) return {kind:"month",items:Array.from({length:12},(_,i)=>{const m=i+1;return {key:m,label:MS[i],f:`${YR}-${String(m).padStart(2,"0")}-01`,t:lastOf(YR,m)}})};
+  let a=f,b=t; if(mode==="day"){a=`${day.slice(0,7)}-01`;b=lastOf(YR,+day.slice(5,7))}
   if(!full&&b>LAST&&a<=LAST) b=LAST;   // текущий месяц — только до последнего закрытого дня
   const items=[];for(let d=a;d<=b;d=addDays(d,1)) items.push({key:d,label:String(+d.slice(8,10)),f:d,t:d});
   return {kind:"day",items};
@@ -619,7 +625,7 @@ function bars(el,xl,ax,valueOf,stf,opts={}){
   el.querySelectorAll(".col[data-k]").forEach(c=>c.onclick=()=>{const k=c.dataset.k; if(ax.kind==="day"){mode="day";day=k;mon=+k.slice(5,7)} else {mode="month";moSel=+k} renderKeep(el)});
   el.classList.toggle("auto",ax.kind==="day"); xl.classList.toggle("auto",ax.kind==="day");
 }
-const prevRange=(f,t)=>{if(mode==="year") return null; const n=(utc(t)-utc(f))/86400000+1; if(mode==="month"){const m=moSel-1;return m>=1?[`2026-${String(m).padStart(2,"0")}-01`,lastOf(2026,m),MS[m-1]]:null} return [addDays(f,-n),addDays(f,-1),"пред. период"]};
+const prevRange=(f,t)=>{if(mode==="year") return null; const n=(utc(t)-utc(f))/86400000+1; if(mode==="month"){const m=moSel-1;return m>=1?[`${YR}-${String(m).padStart(2,"0")}-01`,lastOf(YR,m),MS[m-1]]:null} return [addDays(f,-n),addDays(f,-1),"пред. период"]};
 
 // ---------- полутуши ----------
 const stPt=v=>"none";   // (не используется с 12.11.2026: цвет и высота — по одному числу, stPtW)
@@ -882,8 +888,8 @@ function renderClaims(f,t,lab){
   renderClDyn(f,t,A);
   const V=document.getElementById("cl-vid"),C=document.getElementById("cl-ceh");
   // дней без претензий — на конец выбранного периода (но не позже даты журнала), от последней претензии (Павел, 16.09.2026)
-  const lastCl=DATA.claims_list.filter(c=>c.d<=t).map(c=>c.d).sort().pop(); const dwc=Math.round((utc(t)-utc(lastCl||"2025-12-31"))/86400000);
-  const bigCl=mode!=="day"?"":`<div class="tile big st-good"><div class="l">Дней без претензий</div><div class="v">${fmt(dwc)}</div><div class="s">${lastCl?`последняя претензия ${dd(lastCl)}`:"претензий в 2026 году не было"}</div></div>`;
+  const lastCl=DATA.claims_list.filter(c=>c.d<=t).map(c=>c.d).sort().pop(); const dwc=Math.round((utc(t)-utc(lastCl||PREV.claim||(YR-1)+"-12-31"))/86400000);
+  const bigCl=mode!=="day"?"":`<div class="tile big st-good"><div class="l">Дней без претензий</div><div class="v">${fmt(dwc)}</div><div class="s">${(lastCl||PREV.claim)?`последняя претензия ${dd(lastCl||PREV.claim)}`:"претензий в "+YS+" году не было"}</div></div>`;
   if(!A){T.innerHTML=bigCl+`<div class="empty" style="grid-column:1/-1">Претензий за этот период не зарегистрировано.</div>`;V.innerHTML="";C.innerHTML="";return}
   const pr=prevRange(f,t);const P=pr&&clAgg(pr[0],pr[1]);const share=A.ob/A.n*100;
   T.innerHTML=bigCl+tile("Всего претензий",fmt(A.n),P?`${pr[2]}: ${P.n}`:"")+tile("Обоснованных",fmt(A.ob),`${fmt(share,0)} % · из них частично ${A.part}`,share>40?"crit":share>25?"warn":"good")+tile("Необоснованных",fmt(A.n-A.ob-A.open),"")+tile("На рассмотрении",fmt(A.open),"",A.open?"warn":"good");
@@ -904,8 +910,8 @@ function renderVoz(f,t,lab){
   bars(document.getElementById("vz-chart"),document.getElementById("vz-xl"),ax,it=>{const a=vzAgg(it.f,it.t);return a?a.kg:null},null,{dec:0,seg:(it,v)=>`<div class="seg" style="height:${Math.max(2,v/mx*100)}%;background:var(--crit)"></div>`});
   const $=id=>document.getElementById("vz-"+id);
   // дней без возвратов — только в режиме «Дни», от последнего возврата до выбранного дня
-  const lastV=DATA.voz.filter(x=>x.d<=t).map(x=>x.d).sort().pop(); const dwv=Math.round((utc(t)-utc(lastV||"2025-12-31"))/86400000);
-  const big=mode!=="day"?"":`<div class="tile big st-good"><div class="l">Дней без возвратов</div><div class="v">${fmt(dwv)}</div><div class="s">${lastV?`последний возврат ${dd(lastV)}`:"возвратов в 2026 году не было"}</div></div>`;
+  const lastV=DATA.voz.filter(x=>x.d<=t).map(x=>x.d).sort().pop(); const dwv=Math.round((utc(t)-utc(lastV||PREV.voz||(YR-1)+"-12-31"))/86400000);
+  const big=mode!=="day"?"":`<div class="tile big st-good"><div class="l">Дней без возвратов</div><div class="v">${fmt(dwv)}</div><div class="s">${(lastV||PREV.voz)?`последний возврат ${dd(lastV||PREV.voz)}`:"возвратов в "+YS+" году не было"}</div></div>`;
   if(!A){T.innerHTML=big+`<div class="empty" style="grid-column:1/-1">Возвратов за этот период нет.</div>`;["cause","prod","client","dept"].forEach(k=>$(k).innerHTML="");return}
   const pr=prevRange(f,t);const P=pr&&vzAgg(pr[0],pr[1]);
   T.innerHTML=big+tile("Возвратов",fmt(A.n),P?`${pr[2]}: ${P.n}`:`дней с возвратами ${A.days}`,"crit")+tile("Килограммов",fmt(A.kg),P?`${pr[2]}: ${fmt(P.kg)} кг`:"","crit")
@@ -928,9 +934,9 @@ function smOf(m){ if(m!=="year") return DATA.smyv[m]||null; const ms=Object.valu
   ["ubl","obv","crp"].forEach(k=>{const grp={};ms.forEach(x=>{if(!x[k])return;Object.entries(x[k].grp||{}).forEach(([g,[n,b,items]])=>{const G=grp[g]||(grp[g]=[0,0,{}]);G[0]+=n;G[1]+=b;Object.entries(items||{}).forEach(([i,[u,w]])=>{const it=G[2][i]||(G[2][i]=[0,0]);it[0]+=u;it[1]+=w})})});
     out[k]={n:ms.reduce((s,x)=>s+(x[k]?x[k].n:0),0),bad:ms.reduce((s,x)=>s+(x[k]?x[k].bad:0),0),grp}}); return out}
 function renderSm(f,t,lab){
-  const lastM=Math.max(...Object.keys(DATA.smyv).map(Number)); const mSel=mode==="year"?"year":(DATA.smyv[+t.slice(5,7)]?+t.slice(5,7):lastM);
+  const lastM=Math.max(0,...Object.keys(DATA.smyv).map(Number)); const mSel=mode==="year"?"year":(DATA.smyv[+t.slice(5,7)]?+t.slice(5,7):lastM);
   const S=smOf(mSel),T=document.getElementById("sm-tiles"),ch=document.getElementById("sm-chart"),xl=document.getElementById("sm-xl"),cehs=document.getElementById("sm-cehs"),G=document.getElementById("sm-grp");
-  document.getElementById("sm-note").textContent=mSel==="year"?"2026 год":(mSel===+t.slice(5,7)?`${M[mSel-1]} 2026`:`${M[mSel-1]} 2026 — последний отчёт лаборатории`);
+  document.getElementById("sm-note").textContent=mSel===0?`${YR} год — отчётов лаборатории пока нет`:mSel==="year"?YS+" год":(mSel===+t.slice(5,7)?`${M[mSel-1]} ${YR}`:`${M[mSel-1]} ${YR} — последний отчёт лаборатории`);
   const NM={ubl:"ЦУиППЖ",obv:"ЦРиО",crp:"ЦРП"};
   if(!S){T.innerHTML="";cehs.innerHTML="";G.innerHTML=""}else{const tt=smTot(S);let cmp="";if(mSel!=="year"){const p=DATA.smyv[mSel-1];if(p)cmp=`${MS[mSel-2]}: ${fmt(smTot(p).p,1)} %`}
     T.innerHTML=tile("Уровень чистоты завода",fmt(tt.p,1)+" %",cmp,stSm(tt.p))+tile("Смывов отобрано",fmt(tt.n),`соответствуют ${tt.n-tt.bad}, не соответствуют ${tt.bad}`)+tile("Патогены","0","сальмонелла, листерия не выявлены","good");
@@ -986,9 +992,9 @@ function renderSafety(f,t,lab){
   document.getElementById("ot-note").textContent=lab+idleNote();
   const pr=prevRange(f,t);const P=pr?INJ.filter(x=>inR(x.d,pr[0],pr[1])):null;
   // дней без травм — на конец выбранного периода: от последней травмы (или от 01.01, если травм не было) до даты t (Павел, 16.09.2026)
-  const lastInj=INJ.filter(x=>x.d<=t).map(x=>x.d).sort().pop(); const dwi=Math.round((utc(t)-utc(lastInj||"2025-12-31"))/86400000);
+  const lastInj=INJ.filter(x=>x.d<=t).map(x=>x.d).sort().pop(); const dwi=Math.round((utc(t)-utc(lastInj||PREV.inj||(YR-1)+"-12-31"))/86400000);
   // счётчик — только в режиме «Дни»: на конец периода (год → 31.12) он теряет смысл (Павел, 16.09.2026)
-  let ot=`<div class="tiles">`+(mode==="day"?`<div class="tile big st-good"><div class="l">Дней без травм</div><div class="v">${fmt(dwi)}</div><div class="s">${lastInj?`последняя травма ${dd(lastInj)}`:"травм в 2026 году не было"}</div></div>`:"")
+  let ot=`<div class="tiles">`+(mode==="day"?`<div class="tile big st-good"><div class="l">Дней без травм</div><div class="v">${fmt(dwi)}</div><div class="s">${(lastInj||PREV.inj)?`последняя травма ${dd(lastInj||PREV.inj)}`:"травм в "+YS+" году не было"}</div></div>`:"")
     +tile("Всего травм",fmt(inP.length),P?`${pr[2]}: ${P.length}`:"",inP.length?"none":"good")+KINDS.map(([k,l,st])=>tile("из них "+l.toLowerCase(),fmt(cnt(inP,k)),P?`${pr[2]}: ${cnt(P,k)}`:"",cnt(inP,k)?st:"good")).join("")+`</div>`;
   const ax=axis(f,t); const mx=Math.max(1,...ax.items.map(it=>INJ.filter(x=>inR(x.d,it.f,it.t)).length));
   ot+=`<div class="hl" id="ot-list" hidden></div>`;   // описания травм по нажатию на плашку (Павел, 16.09.2026)
@@ -1262,7 +1268,7 @@ function renderCeo(f,t,lab){
   const sf=(x,d)=>fmt(x,d);
   const xval=(m,r,k)=>{const q=r[k]; if(!q||q[1]==null) return null; if(m.val) return q[1]; return q[0]?q[1]/q[0]*100:null};
   const xrow=k=>{const m=XM[k], a=agg(k);
-    const sd=mode==="day"?[`2026-${String(mon).padStart(2,"0")}-01`,`2026-${String(mon).padStart(2,"0")}-31`]:[f,t];
+    const sd=mode==="day"?[`${YR}-${String(mon).padStart(2,"0")}-01`,`${YR}-${String(mon).padStart(2,"0")}-31`]:[f,t];
     const pts=(DATA.pd||[]).filter(r=>r.d>=sd[0]&&r.d<=sd[1]).map(r=>({d:r.d,v:xval(m,r,k)})).filter(x=>x.v!=null);
     let st="none", w=0, num="—", sub="", pw=0, fw2=0, pTxt="", fTxt="", dvTxt="", pcTxt="";
     if(a){const sc=m.sc||1, d=m.dec||0, dev=a.f-a.p, pcr=a.pc;
@@ -1366,7 +1372,7 @@ function renderCeo(f,t,lab){
   }
   // безопасность
   const IN=((DATA.ot&&DATA.ot.days)||[]).slice().sort((a,b)=>a.d<b.d?-1:1), injT=IN.filter(x=>x.d<=(t<LAST?t:LAST)), injP=IN.filter(x=>inR(x.d,f,t)).length, lastI=injT.length?injT[injT.length-1].d:null;
-  const noInj=Math.round((utc(t<LAST?t:LAST)-utc(lastI||"2026-01-01"))/864e5)+(lastI?0:1);   // период до конца месяца/года не заходит за последний день данных
+  const noInj=Math.round((utc(t<LAST?t:LAST)-utc(lastI||PREV.inj||YS+"-01-01"))/864e5)+((lastI||PREV.inj)?0:1);   // период до конца месяца/года не заходит за последний день данных
   const B=(DATA.bio||[]).filter(b=>inR(b.d,f,t)).slice(-1)[0], bp=B&&B.max?B.pts/B.max*100:null;
   const iso8=x=>x.slice(6,10)+"-"+x.slice(3,5)+"-"+x.slice(0,2), PB=DATA.pb||{}, EV=(PB.evac||[]).filter(x=>inR(iso8(x.d),f,t)), FR=(PB.fires||[]).filter(x=>inR(iso8(x.d),f,t)), le=EV[EV.length-1];
   const PM=DATA.prom||{}, opo=PM.opo||[], unreg=opo.filter(o=>o.reg==="не зарегистрирован").length;
@@ -1524,12 +1530,12 @@ function renderParts(f,t,lab){
     +tile("Выполнено (на складе)",fmt(dnA)+" поз.",`${rq(dlP)} · ${M(dnM)}`,"good")
     +(sn0&&t>sn0?tile("Отклонено",fmt(eRej.a)+" поз.",M(eRej.m)+" · с "+dd(sn0).slice(0,5),eRej.a?"warn":""):tile("Отклонено","нет данных","даты отклонения в реестре нет, считаем со сравнения выгрузок (с "+(sn0?dd(sn0).slice(0,5):dd(P.asof).slice(0,5))+"); сейчас в статусе "+fmt(sp[4])+" поз."));
   // второй ряд: с начала 2026 года по дату отчёта (Павел, 03.12.2026), не зависит от выбранного периода
-  const Y0="2026-01-01", tY=P.asof, EY=(P.ev||[]).filter(e=>e[0]>=Y0&&e[0]<=tY);
+  const Y0=YS+"-01-01", tY=P.asof, EY=(P.ev||[]).filter(e=>e[0]>=Y0&&e[0]<=tY);
   const sumY=ty=>{const o={a:0,m:0,r:new Set()}; EY.filter(e=>ty.includes(e[1])).forEach(e=>{o.a+=e[4];o.m+=e[5];o.r.add(e[2])}); return o};
   const yNew=sumY(["new","newreq"]), yNewP=sumY(["new"]), yEdo=sumY(["edo"]), ySd=sumY(["sd"]), yRej=sumY(["rej"]);
   const yDl=(P.dl||[]).filter(e=>e[0]>=Y0&&e[0]<=tY).reduce((o,e)=>{o.a+=e[3];o.m+=e[4];o.r.add(e[2]);return o},{a:0,m:0,r:new Set()});
-  document.getElementById("pa-sh").innerHTML=`С начала 2026 года по ${dd(tY)}<span>весь реестр, не зависит от выбранного периода</span>`;
-  document.getElementById("pa-state").innerHTML=tile("Заявок получено",fmt(R.length),`${fmt(P.pos)} поз. · весь реестр с начала 2026 года`)
+  document.getElementById("pa-sh").innerHTML=`С начала ${YR} года по ${dd(tY)}<span>весь реестр, не зависит от выбранного периода</span>`;
+  document.getElementById("pa-state").innerHTML=tile("Заявок получено",fmt(R.length),`${fmt(P.pos)} поз. · весь реестр с начала ${YR} года`)
     +tile("Отработано",fmt(yEdo.a)+" поз.",`договор в ЭДО · ${rq(yEdo)} · ${M(yEdo.m)} · ${pc(yEdo.a,P.pos)} от всех позиций`,"good")
     +tile("Согласовано СД",fmt(ySd.a)+" поз.",`${rq(ySd)} · ${M(ySd.m)}`)
     +tile("Выполнено (на складе)",fmt(yDl.a)+" поз.",`${rq(yDl)} · ${M(yDl.m)}`,"good")
@@ -1620,10 +1626,10 @@ function renderPicker(){
   document.querySelectorAll(".vtab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
   ["day","week","month","per"].forEach(k=>document.getElementById("c-"+k).hidden=(mode!==k&&!(k==="day"&&mode==="day")));
   if(mode==="day"){document.getElementById("monchips").innerHTML=[...monthsAvail].reverse().map(m=>`<button class="mon" data-m="${m}" aria-pressed="${m===mon}">${M[m-1]}</button>`).join("");
-    const days=[];for(let d=`2026-${String(mon).padStart(2,"0")}-01`;d<=lastOf(2026,mon);d=addDays(d,1))days.push(d);
+    const days=[];for(let d=`${YR}-${String(mon).padStart(2,"0")}-01`;d<=lastOf(YR,mon);d=addDays(d,1))days.push(d);
     const filled=days.filter(d=>DAYSET.has(d)),empty=days.filter(d=>!DAYSET.has(d));
     document.getElementById("daychips").innerHTML=[...filled.reverse(),...empty].map(d=>`<button class="day" ${DAYSET.has(d)?"":"data-empty"} data-d="${d}" aria-pressed="${d===day}">${+d.slice(8,10)}</button>`).join("");
-    document.querySelectorAll("#monchips .mon").forEach(b=>b.onclick=()=>{mon=+b.dataset.m;const f=[...DAYSET].filter(d=>+d.slice(5,7)===mon).sort();day=f[f.length-1]||`2026-${String(mon).padStart(2,"0")}-01`;render()});
+    document.querySelectorAll("#monchips .mon").forEach(b=>b.onclick=()=>{mon=+b.dataset.m;const f=[...DAYSET].filter(d=>+d.slice(5,7)===mon).sort();day=f[f.length-1]||`${YR}-${String(mon).padStart(2,"0")}-01`;render()});
     document.querySelectorAll("#daychips .day:not([data-empty])").forEach(b=>b.onclick=()=>{day=b.dataset.d;render()})}
   if(mode==="week"){document.getElementById("weekchips").innerHTML=[...WEEKS].reverse().map(w=>`<button class="wchip" data-w="${w.n}" aria-pressed="${w.n===week}"><b>${w.n}</b><span>${w.from.slice(8,10)}.${w.from.slice(5,7)}–${w.to.slice(8,10)}.${w.to.slice(5,7)}</span></button>`).join("");document.querySelectorAll("#weekchips .wchip").forEach(b=>b.onclick=()=>{week=+b.dataset.w;render()})}
   if(mode==="month"){document.getElementById("monthchips").innerHTML=[...monthsAvail].reverse().map(m=>`<button class="mon" data-m="${m}" aria-pressed="${m===moSel}">${M[m-1]}</button>`).join("");document.querySelectorAll("#monthchips .mon").forEach(b=>b.onclick=()=>{moSel=+b.dataset.m;render()})}
